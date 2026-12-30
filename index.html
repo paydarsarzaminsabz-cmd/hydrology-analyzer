@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>سامانه اتوماسیون مهندسی هیدرولوژی و هیدرومتری</title>
+  <style>
+    :root {
+      --background: #f4f7f9;
+      --card: #ffffff;
+      --border: #d5dfe6;
+      --card-border: #e6edf2;
+      --foreground: #14222c;
+      --muted-foreground: #586c7a;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #ebf1f5;
+      --secondary-foreground: #1e313d;
+      --link: #0369a1;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --chart-1: #0f766e;
+      --chart-2: #2563eb;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --chart-5: #dc2626;
+      --chart-6: #0891b2;
+      --overlay: rgba(15, 23, 30, 0.55);
+      --shadow: 0 8px 24px rgba(15, 23, 30, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --background: #0e161b;
+      --card: #152028;
+      --border: #2a3a46;
+      --card-border: #21303b;
+      --foreground: #e6eef4;
+      --muted-foreground: #96a8b5;
+      --primary: #14b8a6;
+      --primary-foreground: #06211e;
+      --secondary: #1e2d37;
+      --secondary-foreground: #d8e5ee;
+      --link: #38bdf8;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #2dd4bf;
+      --chart-2: #60a5fa;
+      --chart-3: #fbbf24;
+      --chart-4: #a78bfa;
+      --chart-5: #f87171;
+      --chart-6: #22d3ee;
+      --overlay: rgba(0, 0, 0, 0.65);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Vazirmatn, "IRANSans", "Tahoma", "Segoe UI", system-ui, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    svg text { font-size: 12px; font-family: inherit; }
+
+    /* Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 20px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    @media (min-width: 640px) {
+      .card { padding: 20px; }
+    }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 12px; }
+    .stack-lg { display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .flex-1 { flex: 1 1 0%; min-width: 0; }
+    .min-w-0 { min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .header-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .header-controls {
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 1024px) {
+      .header-controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .section-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    /* Typography */
+    h1 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
+    @media (min-width: 640px) { h1 { font-size: 18px; } }
+    h2 { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
+    p { margin: 0; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-medium { font-weight: 500; }
+    .muted { color: var(--muted-foreground); }
+    .text-primary { color: var(--primary); }
+    .text-link { color: var(--link); }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-error { color: var(--error); }
+    .leading-relaxed { line-height: 1.65; }
+    .leading-loose { line-height: 1.9; }
+
+    /* Brand icon */
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .badge-success { background: transparent; color: var(--success); border-color: var(--success); }
+    .badge-warning { background: transparent; color: var(--warning); border-color: var(--warning); }
+    .badge-error { background: transparent; color: var(--error); border-color: var(--error); }
+    .badge-muted { background: transparent; color: var(--muted-foreground); border-color: var(--border); }
+
+    /* Buttons & Inputs */
+    button, .btn-link {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+      text-decoration: none;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--secondary); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary); opacity: 0.92; }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover { background: var(--secondary); }
+    .btn-block {
+      width: 100%;
+      justify-content: space-between;
+      padding: 10px 14px;
+    }
+
+    .mode-group {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--background);
+    }
+    .mode-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      color: var(--muted-foreground);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--foreground); }
+    .mode-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--foreground);
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select:focus, input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18);
+    }
+    input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    input[type="file"]::file-selector-button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      margin-left: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      cursor: pointer;
+    }
+
+    .preset-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      .preset-wrap {
+        flex-direction: row;
+        align-items: center;
+      }
+      .preset-wrap select { max-width: 440px; width: 100%; }
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--secondary); color: var(--foreground); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Grids */
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .grid-kpi { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .grid-2-sm {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .grid-2-sm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .grid-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    .grid-export {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .grid-export { grid-template-columns: 1fr 2fr; }
+    }
+
+    /* Stat / KPI Boxes */
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-width: 0;
+    }
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .metric-box {
+      background: var(--background);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+    .info-box {
+      font-size: 12px;
+      line-height: 1.7;
+      padding: 12px;
+      border-radius: 9px;
+      background: var(--background);
+      border: 1px solid var(--card-border);
+    }
+    .alert-box {
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+    }
+    .alert-error { border-color: var(--error); color: var(--error); }
+    .alert-warning { border-color: var(--warning); color: var(--warning); }
+
+    .fence-bar {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+    }
+    .fence-bar strong { color: var(--foreground); }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .dot-sq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .line-swatch { width: 16px; height: 2px; display: inline-block; flex-shrink: 0; }
+
+    /* Charts */
+    .chart-wrap { width: 100%; overflow-x: auto; }
+    .chart-wrap svg { width: 100%; min-width: 620px; height: auto; display: block; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+    }
+    .table-scroll { max-height: 380px; overflow-y: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: right;
+    }
+    thead {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-bottom: 1px solid var(--border);
+    }
+    thead.sticky th {
+      position: sticky;
+      top: 0;
+      background: var(--secondary);
+      z-index: 1;
+    }
+    th { padding: 10px 10px; font-weight: 600; white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--card-border); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--secondary); }
+    tr.row-best { background: var(--secondary); }
+    .text-center { text-align: center; }
+    .whitespace-nowrap { white-space: nowrap; }
+
+    /* Tooltip & Toast */
+    .tooltip-box {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      max-width: 260px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      color: var(--foreground);
+    }
+    .tooltip-box.visible { opacity: 1; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 70;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: var(--overlay);
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      padding: 8px 0 16px;
+    }
+
+    .gof-best { border-color: var(--primary) !important; }
+    .gof-sep {
+      padding-top: 8px;
+      border-top: 1px solid var(--card-border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+    }
+    .report-textarea {
+      width: 100%;
+      line-height: 1.9;
+      padding: 12px 14px;
+      resize: vertical;
+    }
+    ::-webkit-scrollbar { height: 7px; width: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="tooltip" class="tooltip-box"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="card stack-lg">
+      <div class="header-top">
+        <div class="min-w-0 stack-sm">
+          <div class="row-wrap">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+              </svg>
+            </span>
+            <h1>سامانه اتوماسیون مهندسی هیدرولوژی و هیدرومتری</h1>
+            <span id="stationBadge" class="badge">تحلیل بارش (mm)</span>
+          </div>
+          <p class="text-xs muted leading-relaxed">
+            تحلیل خودکار سری‌های زمانی بارش و دبی: کنترل کیفیت (QC)، آزمون‌های من-کندال و ران‌تست، تحلیل فراوانی چهار توزیع استاندارد، منحنی‌های IDF و FDC و خروجی آماده گزارش. کاملاً آفلاین و بدون نیاز به فیلترشکن.
+          </p>
+        </div>
+
+        <div class="row-wrap shrink-0">
+          <div class="mode-group" role="group" aria-label="انتخاب نوع داده">
+            <button id="modeRainBtn" type="button" class="mode-btn active">بارش (mm)</button>
+            <button id="modeFlowBtn" type="button" class="mode-btn">دبی (m³/s)</button>
+          </div>
+          <button id="themeToggleBtn" type="button" class="btn-icon" title="تغییر پوسته روشن/تاریک" aria-label="تغییر پوسته روشن/تاریک"></button>
+          <a id="apkDownloadBtn" href="./hydrology-analyzer-v1.0.apk" download="hydrology-analyzer-v1.0.apk" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            دانلود نسخه اندروید
+          </a>
+          <button id="openImportBtn" type="button" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            ورود داده / CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls bar -->
+      <div class="header-controls">
+        <div class="preset-wrap">
+          <label for="presetSelect" class="text-xs muted font-medium shrink-0">مجموعه داده:</label>
+          <select id="presetSelect">
+            <option value="rain_sample">بارش حداکثر ۲۴ ساعته (ایستگاه سینوپتیک نمونه - ۳۵ سال آبی، ۱۳۶۹ تا ۱۴۰۳)</option>
+            <option value="flow_peak_sample">دبی حداکثر لحظه‌ای سالانه (ایستگاه هیدرومتری نمونه - ۳۰ سال آبی، ۱۳۷۴ تا ۱۴۰۳)</option>
+            <option value="flow_monthly_sample">سری دبی ماهانه/فصلی نمونه (۶۰ رکورد برای تحلیل FDC)</option>
+            <option value="custom" disabled>داده سفارشی کاربر</option>
+          </select>
+        </div>
+
+        <div class="row-wrap text-xs" style="gap: 12px 16px;">
+          <label class="row muted">
+            <span>داده‌های مفقود:</span>
+            <select id="missingStrategy">
+              <option value="linear">درون‌یابی خطی</option>
+              <option value="mean">میانگین سری</option>
+              <option value="drop">حذف رکورد</option>
+            </select>
+          </label>
+          <label class="row" style="cursor:pointer;">
+            <input id="excludeOutliers" type="checkbox" />
+            <span>حذف داده‌های پرت در تحلیل‌ها (IQR 1.5×)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Warning / Info Banner -->
+      <div id="globalAlert" class="hidden alert-box"></div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="بخش‌های تحلیل">
+      <button type="button" role="tab" data-tab="qc" class="tab-btn active">۱. سری زمانی و پاک‌سازی داده</button>
+      <button type="button" role="tab" data-tab="tests" class="tab-btn">۲. آزمون‌های آماری (همگنی و روند)</button>
+      <button type="button" role="tab" data-tab="freq" class="tab-btn">۳. تحلیل فراوانی</button>
+      <button type="button" role="tab" data-tab="idf_fdc" class="tab-btn">۴. منحنی‌های IDF</button>
+      <button type="button" role="tab" data-tab="export" class="tab-btn">۵. خروجی گزارش</button>
+    </nav>
+
+    <!-- Main Panels -->
+    <main class="stack-lg">
+      <!-- TAB 1: Data & QC -->
+      <section id="panel-qc" class="stack-lg">
+        <div id="qcKpiGrid" class="grid-kpi"></div>
+
+        <div class="card stack-md">
+          <div class="section-header">
+            <div>
+              <h2>نمودار سری زمانی و کنترل کیفیت</h2>
+              <p class="text-xs muted" style="margin-top:2px;">نمایش مقادیر سالم، بازسازی‌شده، پرت (خارج از محدوده IQR 1.5×)، میانگین و خط روند خطی</p>
+            </div>
+            <div class="row-wrap" style="gap: 8px 14px;">
+              <span class="legend-item"><span class="dot-sq" style="background:var(--chart-1)"></span>داده سالم</span>
+              <span class="legend-item"><span class="dot" style="background:var(--warning)"></span>بازسازی‌شده</span>
+              <span class="legend-item"><span class="dot" style="background:var(--error)"></span>داده پرت</span>
+              <span class="legend-item"><span class="line-swatch" style="background:var(--chart-2)"></span>خط روند</span>
+            </div>
+          </div>
+          <div id="qcChartWrap" class="chart-wrap"></div>
+          <div id="qcFenceInfo" class="fence-bar"></div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="section-header">
+            <h2>جدول داده‌های سری زمانی</h2>
+            <div class="row text-xs muted">
+              <label for="qcFilterSelect">نمایش:</label>
+              <select id="qcFilterSelect">
+                <option value="all">همه رکوردها</option>
+                <option value="flagged">فقط مفقود / بازسازی / پرت</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap table-scroll">
+            <table>
+              <thead class="sticky">
+                <tr>
+                  <th>ردیف</th>
+                  <th>برچسب / سال آبی</th>
+                  <th>مقدار خام</th>
+                  <th>مقدار نهایی تحلیل</th>
+                  <th>وضعیت</th>
+                  <th>توضیحات</th>
+                </tr>
+              </thead>
+              <tbody id="qcTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Statistical Tests -->
+      <section id="panel-tests" class="hidden stack-lg">
+        <div class="grid-2">
+          <!-- Mann-Kendall Card -->
+          <div class="card stack-lg">
+            <div class="between" style="align-items:flex-start;">
+              <div>
+                <h2>آزمون ناپارامتری من-کندال (Mann-Kendall)</h2>
+                <p class="text-xs muted" style="margin-top:2px;">بررسی وجود روند افزایشی یا کاهشی معنادار در سطح اطمینان ۹۵٪ (α = 0.05)</p>
+              </div>
+              <span id="mkVerdictBadge" class="badge"></span>
+            </div>
+            <div id="mkMetrics" class="grid-metrics"></div>
+            <div id="mkConclusion" class="info-box"></div>
+          </div>
+
+          <!-- Run Test Card -->
+          <div class="card stack-lg">
+            <div class="between" style="align-items:flex-start;">
+              <div>
+                <h2>آزمون ران‌تست (همگنی و تصادفی بودن حول میانه)</h2>
+                <p class="text-xs muted" style="margin-top:2px;">بررسی استقلال و همگنی داده‌ها نسبت به مقدار میانه سری (α = 0.05)</p>
+              </div>
+              <span id="runVerdictBadge" class="badge"></span>
+            </div>
+            <div id="runMetrics" class="grid-metrics"></div>
+            <div id="runConclusion" class="info-box"></div>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="section-header">
+            <div>
+              <h2>نمودار خط شیب سن (Sen's Slope) و میانه سری</h2>
+              <p class="text-xs muted" style="margin-top:2px;">مقایسه تغییرات واقعی سری با شیب ناپارامتری سن و سطح میانه برای تشخیص بصری ناهمگنی یا روند</p>
+            </div>
+            <div class="row-wrap" style="gap: 8px 14px;">
+              <span class="legend-item"><span class="line-swatch" style="background:var(--chart-1)"></span>سری تحلیل</span>
+              <span class="legend-item"><span class="line-swatch" style="background:var(--chart-3)"></span>شیب سن (Sen)</span>
+              <span class="legend-item"><span class="line-swatch" style="background:var(--chart-4)"></span>میانه سری</span>
+            </div>
+          </div>
+          <div id="trendChartWrap" class="chart-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Frequency Analysis -->
+      <section id="panel-freq" class="hidden stack-lg">
+        <div id="freqWarning" class="hidden alert-box"></div>
+
+        <div class="card stack-md">
+          <div class="section-header">
+            <div>
+              <h2>نمودار تحلیل فراوانی (محور لگاریتمی دوره بازگشت)</h2>
+              <p class="text-xs muted" style="margin-top:2px;">مقایسه برازش توزیع‌های نرمال، لوگ-نرمال، گامبل (EV1) و لوگ-پیرسون تیپ ۳ با نقاط تجربی وایبول</p>
+            </div>
+            <div id="freqLegend" class="row-wrap" style="gap: 8px 14px;"></div>
+          </div>
+          <div id="freqChartWrap" class="chart-wrap"></div>
+        </div>
+
+        <div class="grid-4" id="gofCards"></div>
+
+        <div class="card stack-md">
+          <div class="section-header">
+            <h2>جدول مقادیر طراحی در دوره‌های بازگشت استاندارد</h2>
+            <span id="bestDistSummary" class="text-xs muted"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>توزیع آماری</th>
+                  <th class="text-center tabular-nums">T=2</th>
+                  <th class="text-center tabular-nums">T=5</th>
+                  <th class="text-center tabular-nums">T=10</th>
+                  <th class="text-center tabular-nums">T=20</th>
+                  <th class="text-center tabular-nums">T=25</th>
+                  <th class="text-center tabular-nums">T=50</th>
+                  <th class="text-center tabular-nums">T=100</th>
+                  <th class="text-center tabular-nums">T=200</th>
+                  <th class="text-center tabular-nums">RMSE</th>
+                  <th class="text-center tabular-nums">R²</th>
+                </tr>
+              </thead>
+              <tbody id="freqTableBody"></tbody>
+            </table>
+          </div>
+          <p id="lp3ParamsNote" class="text-xs muted"></p>
+        </div>
+      </section>
+
+      <!-- TAB 4: IDF / FDC -->
+      <section id="panel-idf_fdc" class="hidden stack-lg">
+        <!-- IDF View -->
+        <div id="idfContainer" class="stack-lg">
+          <div class="card stack-md">
+            <div class="section-header">
+              <div>
+                <h2>منحنی‌های شدت-مدت-فراوانی (IDF)</h2>
+                <p class="text-xs muted" style="margin-top:2px;">
+                  تبدیل بارش ۲۴ ساعته به تداوم‌های کوتاه‌مدت بر اساس رابطه تجربی قهرمان-آب‌خضر / بل:
+                  <span class="font-mono">P<sub>t</sub> / P<sub>24</sub> = (t / 1440)<sup>b</sup></span>
+                </p>
+              </div>
+              <div class="row-wrap text-xs" style="gap: 10px 14px;">
+                <label class="row muted">
+                  <span>توزیع مبنا:</span>
+                  <select id="idfDistSelect">
+                    <option value="best">توزیع برتر (کمترین RMSE)</option>
+                    <option value="gumbel">گامبل (EV1)</option>
+                    <option value="lp3">لوگ-پیرسون ۳</option>
+                    <option value="lognormal">لوگ-نرمال</option>
+                    <option value="normal">نرمال</option>
+                  </select>
+                </label>
+                <label class="row muted">
+                  <span>توان تبدیل (b):</span>
+                  <input id="idfExponentInput" type="number" step="0.01" min="0.15" max="0.50" value="0.28" class="text-center tabular-nums" style="width:68px;" />
+                </label>
+              </div>
+            </div>
+            <div id="idfLegend" class="row-wrap" style="gap: 8px 14px;"></div>
+            <div id="idfChartWrap" class="chart-wrap"></div>
+          </div>
+
+          <div class="card stack-md">
+            <h2>جدول شدت بارش (mm/hr) بر حسب مدت و دوره بازگشت</h2>
+            <div class="table-wrap">
+              <table>
+                <thead id="idfTableHead"></thead>
+                <tbody id="idfTableBody"></tbody>
+              </table>
+            </div>
+            <p class="text-xs muted">
+              توجه مهندسی: در پروژه‌های اجرایی داخل کشور، در صورت وجود ایستگاه باران‌نگار نزدیک، ضرایب تبدیل کوتاه‌مدت باید با داده‌های رگبار منطقه واسنجی شوند.
+            </p>
+          </div>
+        </div>
+
+        <!-- FDC View -->
+        <div id="fdcContainer" class="hidden stack-lg">
+          <div class="card stack-md">
+            <div class="section-header">
+              <div>
+                <h2>منحنی تداوم جریان (Flow Duration Curve - FDC)</h2>
+                <p class="text-xs muted" style="margin-top:2px;">
+                  احتمال فراگذشت وایبول: <span class="font-mono">P<sub>e</sub> = m / (n + 1) × 100%</span>
+                </p>
+              </div>
+              <label class="row text-xs" style="cursor:pointer;">
+                <input id="fdcLogScale" type="checkbox" />
+                <span>محور دبی لگاریتمی</span>
+              </label>
+            </div>
+            <div id="fdcChartWrap" class="chart-wrap"></div>
+          </div>
+
+          <div class="grid-6" id="fdcIndicesGrid"></div>
+
+          <div class="card stack-md">
+            <h2>کاربرد مهندسی شاخص‌های تداوم جریان</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>شاخص</th>
+                    <th>احتمال فراگذشت</th>
+                    <th>مقدار دبی (m³/s)</th>
+                    <th>کاربرد رایج در گزارش‌های مهندسی مشاور</th>
+                  </tr>
+                </thead>
+                <tbody id="fdcTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Export Report -->
+      <section id="panel-export" class="hidden stack-lg">
+        <div class="grid-export">
+          <div class="card stack-md">
+            <h2>دانلود جداول محاسباتی (CSV / Excel)</h2>
+            <p class="text-xs muted leading-relaxed">
+              فایل‌ها با کدگذاری UTF-8 همراه با BOM ذخیره می‌شوند تا در Microsoft Excel بدون به‌هم‌ریختگی حروف فارسی باز شوند.
+            </p>
+            <div class="stack-sm">
+              <button id="exportQcCsvBtn" type="button" class="btn btn-block">
+                <span>سری زمانی پاک‌سازی‌شده (CSV)</span>
+                <span class="muted font-mono">.csv</span>
+              </button>
+              <button id="exportFreqCsvBtn" type="button" class="btn btn-block">
+                <span>جدول تحلیل فراوانی (CSV)</span>
+                <span class="muted font-mono">.csv</span>
+              </button>
+              <button id="exportIdfFdcCsvBtn" type="button" class="btn btn-block">
+                <span id="exportIdfFdcLabel">جدول شدت بارش IDF (CSV)</span>
+                <span class="muted font-mono">.csv</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card stack-md">
+            <h2>دانلود نمودارهای برداری (SVG با کیفیت چاپ)</h2>
+            <p class="text-xs muted leading-relaxed">
+              نمودارهای برداری در Word، InDesign و CorelDRAW بدون افت کیفیت در هر مقیاسی قابل درج هستند.
+            </p>
+            <div class="grid-2-sm">
+              <button type="button" data-export-svg="qc" class="btn btn-block">
+                <span>نمودار سری زمانی و کنترل کیفیت</span>
+                <span class="muted font-mono">.svg</span>
+              </button>
+              <button type="button" data-export-svg="trend" class="btn btn-block">
+                <span>نمودار شیب سن و میانه</span>
+                <span class="muted font-mono">.svg</span>
+              </button>
+              <button type="button" data-export-svg="freq" class="btn btn-block">
+                <span>نمودار تحلیل فراوانی</span>
+                <span class="muted font-mono">.svg</span>
+              </button>
+              <button type="button" data-export-svg="idf_fdc" class="btn btn-block">
+                <span id="exportSvgIdfFdcLabel">منحنی‌های IDF</span>
+                <span class="muted font-mono">.svg</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="section-header">
+            <div>
+              <h2>متن خلاصه مدیریتی و فنی آماده درج در گزارش</h2>
+              <p class="text-xs muted" style="margin-top:2px;">خلاصه خودکار آمار پایه، آزمون‌های همگنی و روند، توزیع برتر و مقادیر طراحی ۲۵، ۵۰ و ۱۰۰ ساله</p>
+            </div>
+            <button id="copyReportBtn" type="button" class="btn btn-primary shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              کپی متن آماده گزارش
+            </button>
+          </div>
+          <textarea id="reportText" readonly rows="12" class="report-textarea"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      تمام محاسبات به‌صورت محلی روی دستگاه شما انجام می‌شوند — نسخه وب و اندروید ۱۰۰٪ آفلاین و بدون نیاز به فیلترشکن.
+    </footer>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="importModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>ورود داده سفارشی (آپلود CSV یا کپی مستقیم از Excel)</h3>
+          <p class="text-xs muted" style="margin-top:2px;">دو ستون شامل «برچسب/سال آبی» و «مقدار عددی» — جداکننده ویرگول، نقطه‌ویرگول یا تب خودکار تشخیص داده می‌شود.</p>
+        </div>
+        <button id="closeImportBtn" type="button" class="btn-icon" aria-label="بستن">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="grid-2-sm">
+          <label class="stack-sm text-xs">
+            <span class="muted font-medium">نام ایستگاه / مجموعه داده</span>
+            <input id="customNameInput" type="text" placeholder="مثال: ایستگاه باران‌سنجی شیراز" />
+          </label>
+          <label class="stack-sm text-xs">
+            <span class="muted font-medium">نوع داده</span>
+            <select id="customModeInput">
+              <option value="rain">بارش (mm)</option>
+              <option value="flow">دبی (m³/s)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="stack-sm">
+          <label for="csvFileInput" class="text-xs muted font-medium">انتخاب فایل CSV یا TXT:</label>
+          <input id="csvFileInput" type="file" accept=".csv,.txt,text/csv,text/plain" />
+        </div>
+
+        <div class="stack-sm">
+          <div class="between">
+            <label for="pasteTextarea" class="text-xs muted font-medium">یا داده‌ها را مستقیم از Excel اینجا Paste کنید:</label>
+            <button id="fillSamplePasteBtn" type="button" class="text-xs text-link font-medium">درج نمونه</button>
+          </div>
+          <textarea id="pasteTextarea" dir="ltr" rows="7" class="font-mono" placeholder="Year,Value&#10;1395,42.5&#10;1396,38.0&#10;1397,&#10;1398,61.2&#10;1399,-999&#10;1400,49.8"></textarea>
+          <p class="text-xs muted">مقادیر خالی، <span class="font-mono">-999</span>، <span class="font-mono">NA</span>، <span class="font-mono">null</span> و <span class="font-mono">-</span> به‌عنوان داده مفقود شناسایی می‌شوند. سطر عنوان غیرعددی به‌صورت خودکار نادیده گرفته می‌شود.</p>
+        </div>
+
+        <div id="importError" class="hidden alert-box alert-error"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelImportBtn" type="button" class="btn">انصراف</button>
+        <button id="applyImportBtn" type="button" class="btn btn-primary">بارگذاری و تحلیل</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ============================================================
+      // 0. Theme & AndroidBridge Setup
+      // ============================================================
+      const isAndroidApp = Boolean(window.AndroidBridge);
+      if (isAndroidApp) {
+        const apkBtn = document.getElementById("apkDownloadBtn");
+        if (apkBtn) apkBtn.classList.add("hidden");
+      }
+
+      const themeBtn = document.getElementById("themeToggleBtn");
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try { localStorage.setItem("hydro_theme", theme); } catch (_) {}
+        if (themeBtn) {
+          themeBtn.innerHTML = theme === "dark"
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+        }
+      }
+      let initialTheme = "light";
+      try {
+        const saved = localStorage.getItem("hydro_theme");
+        if (saved === "dark" || saved === "light") initialTheme = saved;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initialTheme = "dark";
+      } catch (_) {}
+      applyTheme(initialTheme);
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+          applyTheme(cur === "dark" ? "light" : "dark");
+        });
+      }
+
+      // ============================================================
+      // 1. Preset Datasets
+      // ============================================================
+      const PRESETS = {
+        rain_sample: {
+          id: "rain_sample",
+          name: "ایستگاه سینوپتیک نمونه (بارش حداکثر ۲۴ ساعته)",
+          subtitle: "۳۵ سال آبی (۱۳۶۹ تا ۱۴۰۳)",
+          mode: "rain",
+          rows: [
+            ["1369-70", 34.2], ["1370-71", 41.8], ["1371-72", 29.5], ["1372-73", 48.0], ["1373-74", 36.4],
+            ["1374-75", 52.3], ["1375-76", 27.1], ["1376-77", 44.6], ["1377-78", null], ["1378-79", 38.9],
+            ["1379-80", 23.8], ["1380-81", 46.2], ["1381-82", 55.4], ["1382-83", 31.7], ["1383-84", 49.0],
+            ["1384-85", 33.5], ["1385-86", 62.4], ["1386-87", 25.6], ["1387-88", 40.3], ["1388-89", 58.1],
+            ["1389-90", 37.8], ["1390-91", 45.2], ["1391-92", null], ["1392-93", 51.6], ["1393-94", 39.4],
+            ["1394-95", 64.7], ["1395-96", 30.9], ["1396-97", 47.5], ["1397-98", 118.5], ["1398-99", 53.8],
+            ["1399-00", 42.1], ["1400-01", 35.6], ["1401-02", 68.3], ["1402-03", 57.2], ["1403-04", 49.7]
+          ]
+        },
+        flow_peak_sample: {
+          id: "flow_peak_sample",
+          name: "ایستگاه هیدرومتری نمونه (دبی حداکثر لحظه‌ای سالانه)",
+          subtitle: "۳۰ سال آبی (۱۳۷۴ تا ۱۴۰۳)",
+          mode: "flow",
+          rows: [
+            ["1374-75", 42.5], ["1375-76", 28.4], ["1376-77", 63.1], ["1377-78", 35.8], ["1378-79", 19.6],
+            ["1379-80", 24.2], ["1380-81", 58.7], ["1381-82", 76.4], ["1382-83", 41.9], ["1383-84", 89.3],
+            ["1384-85", 33.1], ["1385-86", 104.5], ["1386-87", 21.8], ["1387-88", 47.6], ["1388-89", null],
+            ["1389-90", 52.3], ["1390-91", 67.8], ["1391-92", 44.2], ["1392-93", 82.0], ["1393-94", 39.5],
+            ["1394-95", 96.4], ["1395-96", 31.2], ["1396-97", 71.9], ["1397-98", 142.8], ["1398-99", 84.6],
+            ["1399-00", 49.1], ["1400-01", 29.7], ["1401-02", 91.5], ["1402-03", 66.3], ["1403-04", 55.4]
+          ]
+        },
+        flow_monthly_sample: {
+          id: "flow_monthly_sample",
+          name: "ایستگاه هیدرومتری نمونه (دبی ماهانه/فصلی برای FDC)",
+          subtitle: "۶۰ رکورد متوالی (۵ سال آبی ۱۳۹۹ تا ۱۴۰۳)",
+          mode: "flow",
+          rows: [
+            ["99-مهر", 4.2], ["99-آبان", 5.8], ["99-آذر", 8.9], ["99-دی", 11.4], ["99-بهمن", 16.7], ["99-اسفند", 24.5],
+            ["00-فروردین", 38.2], ["00-اردیبهشت", 31.4], ["00-خرداد", 18.6], ["00-تیر", 9.3], ["00-مرداد", 4.8], ["00-شهریور", 3.5],
+            ["00-مهر", 3.9], ["00-آبان", 5.1], ["00-آذر", 7.4], ["00-دی", 9.8], ["00-بهمن", 13.5], ["00-اسفند", 19.8],
+            ["01-فروردین", 29.6], ["01-اردیبهشت", 22.8], ["01-خرداد", 12.1], ["01-تیر", 6.2], ["01-مرداد", 3.1], ["01-شهریور", 2.4],
+            ["01-مهر", 4.6], ["01-آبان", 6.9], ["01-آذر", 11.2], ["01-دی", 15.6], ["01-بهمن", 22.4], ["01-اسفند", 33.8],
+            ["02-فروردین", 49.5], ["02-اردیبهشت", 41.2], ["02-خرداد", 24.7], ["02-تیر", 11.9], ["02-مرداد", 5.9], ["02-شهریور", 4.1],
+            ["02-مهر", 5.2], ["02-آبان", 7.8], ["02-آذر", 12.5], ["02-دی", 14.9], ["02-بهمن", 19.2], ["02-اسفند", 28.4],
+            ["03-فروردین", 43.1], ["03-اردیبهشت", 34.7], ["03-خرداد", 19.8], ["03-تیر", 10.4], ["03-مرداد", 5.3], ["03-شهریور", 3.8],
+            ["03-مهر", 4.4], ["03-آبان", 6.1], ["03-آذر", 9.6], ["03-دی", 12.8], ["03-بهمن", 17.9], ["03-اسفند", 26.2],
+            ["04-فروردین", 36.5], ["04-اردیبهشت", 28.9], ["04-خرداد", 15.4], ["04-تیر", 7.8], ["04-مرداد", 4.0], ["04-شهریور", 2.9]
+          ]
+        }
+      };
+
+      const RETURN_PERIODS = [2, 5, 10, 20, 25, 50, 100, 200];
+      const IDF_DURATIONS = [15, 30, 60, 120, 180, 360, 720, 1440];
+      const IDF_RETURN_PERIODS = [2, 5, 10, 25, 50, 100];
+
+      // ============================================================
+      // 2. State
+      // ============================================================
+      const state = {
+        activeTab: "qc",
+        datasetId: "rain_sample",
+        datasetName: PRESETS.rain_sample.name,
+        mode: "rain",
+        rawRows: PRESETS.rain_sample.rows.map(([label, value]) => ({ label, value })),
+        missingStrategy: "linear",
+        excludeOutliers: false,
+        qcFilter: "all",
+        idfDist: "best",
+        idfExponent: 0.28,
+        fdcLogScale: false,
+        analysis: null
+      };
+
+      const DIST_META = {
+        normal:    { key: "normal",    label: "نرمال (Normal)",     short: "نرمال",        color: "var(--chart-2)" },
+        lognormal: { key: "lognormal", label: "لوگ-نرمال (2P)",     short: "لوگ-نرمال",    color: "var(--chart-3)" },
+        gumbel:    { key: "gumbel",    label: "گامبل (EV1)",        short: "گامبل",        color: "var(--chart-1)" },
+        lp3:       { key: "lp3",       label: "لوگ-پیرسون ۳ (LP3)", short: "لوگ-پیرسون ۳", color: "var(--chart-4)" }
+      };
+
+      // ============================================================
+      // 3. Math & Statistical Helpers
+      // ============================================================
+      function fmt(num, digits = 2) {
+        if (num === null || num === undefined || !Number.isFinite(num)) return "—";
+        return Number(num).toFixed(digits);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function mean(arr) {
+        if (!arr.length) return NaN;
+        return arr.reduce((a, b) => a + b, 0) / arr.length;
+      }
+
+      function varianceSample(arr) {
+        const n = arr.length;
+        if (n < 2) return NaN;
+        const m = mean(arr);
+        return arr.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1);
+      }
+
+      function stdSample(arr) {
+        const v = varianceSample(arr);
+        return Number.isFinite(v) ? Math.sqrt(Math.max(0, v)) : NaN;
+      }
+
+      function skewnessSample(arr) {
+        const n = arr.length;
+        if (n < 3) return 0;
+        const m = mean(arr);
+        const s = stdSample(arr);
+        if (!Number.isFinite(s) || s === 0) return 0;
+        const sum3 = arr.reduce((acc, x) => acc + ((x - m) / s) ** 3, 0);
+        return (n / ((n - 1) * (n - 2))) * sum3;
+      }
+
+      function quantileLinear(sorted, q) {
+        if (!sorted.length) return NaN;
+        if (sorted.length === 1) return sorted[0];
+        const pos = (sorted.length - 1) * q;
+        const base = Math.floor(pos);
+        const rest = pos - base;
+        if (sorted[base + 1] !== undefined) {
+          return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
+        }
+        return sorted[base];
+      }
+
+      function median(arr) {
+        if (!arr.length) return NaN;
+        const s = [...arr].sort((a, b) => a - b);
+        return quantileLinear(s, 0.5);
+      }
+
+      function erfc(x) {
+        const z = Math.abs(x);
+        const t = 1 / (1 + 0.5 * z);
+        const ans = t * Math.exp(
+          -z * z - 1.26551223 +
+          t * (1.00002368 +
+          t * (0.37409196 +
+          t * (0.09678418 +
+          t * (-0.18628806 +
+          t * (0.27886807 +
+          t * (-1.13520398 +
+          t * (1.48851587 +
+          t * (-0.82215223 +
+          t * 0.17087277))))))))
+        );
+        return x >= 0 ? ans : 2 - ans;
+      }
+
+      function normalTwoTailedP(z) {
+        if (!Number.isFinite(z)) return NaN;
+        return erfc(Math.abs(z) / Math.SQRT2);
+      }
+
+      function normInv(p) {
+        if (p <= 0 || p >= 1) return NaN;
+        const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+        const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+        const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+        const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+        const plow = 0.02425;
+        const phigh = 1 - plow;
+        let q, r;
+        if (p < plow) {
+          q = Math.sqrt(-2 * Math.log(p));
+          return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                 ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+        }
+        if (p > phigh) {
+          q = Math.sqrt(-2 * Math.log(1 - p));
+          return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                  ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+        }
+        q = p - 0.5;
+        r = q * q;
+        return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+               (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+      }
+
+      function linearRegression(vals) {
+        const n = vals.length;
+        if (n < 2) return { slope: 0, intercept: vals[0] || 0 };
+        const mx = (n - 1) / 2;
+        const my = mean(vals);
+        let num = 0, den = 0;
+        for (let i = 0; i < n; i++) {
+          num += (i - mx) * (vals[i] - my);
+          den += (i - mx) ** 2;
+        }
+        const slope = den === 0 ? 0 : num / den;
+        return { slope, intercept: my - slope * mx };
+      }
+
+      function mannKendallTest(vals) {
+        const n = vals.length;
+        if (n < 4) {
+          return { valid: false, reason: "برای اجرای آزمون من-کندال حداقل ۴ داده معتبر لازم است." };
+        }
+        let S = 0;
+        const slopes = [];
+        for (let i = 0; i < n - 1; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const diff = vals[j] - vals[i];
+            if (diff > 0) S += 1;
+            else if (diff < 0) S -= 1;
+            slopes.push(diff / (j - i));
+          }
+        }
+        const counts = new Map();
+        for (const v of vals) {
+          const key = Number(v).toFixed(8);
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+        let tieSum = 0;
+        for (const t of counts.values()) {
+          if (t > 1) tieSum += t * (t - 1) * (2 * t + 5);
+        }
+        const varS = (n * (n - 1) * (2 * n + 5) - tieSum) / 18;
+        let Z = 0;
+        if (varS > 0) {
+          if (S > 0) Z = (S - 1) / Math.sqrt(varS);
+          else if (S < 0) Z = (S + 1) / Math.sqrt(varS);
+        }
+        const p = normalTwoTailedP(Z);
+        const senSlope = median(slopes);
+        const senIntercept = median(vals.map((y, i) => y - senSlope * i));
+        let trend = "no_trend";
+        let verdict = "عدم وجود روند معنادار (سری بدون روند)";
+        if (p < 0.05) {
+          if (Z > 0) { trend = "increasing"; verdict = "روند افزایشی معنادار"; }
+          else { trend = "decreasing"; verdict = "روند کاهشی معنادار"; }
+        }
+        return { valid: true, n, S, varS, Z, p, senSlope, senIntercept, trend, verdict };
+      }
+
+      function runTestAroundMedian(vals) {
+        const n = vals.length;
+        if (n < 6) {
+          return { valid: false, reason: "برای اجرای آزمون ران‌تست حداقل ۶ داده معتبر لازم است." };
+        }
+        const med = median(vals);
+        const signs = [];
+        for (const v of vals) {
+          if (v > med) signs.push(1);
+          else if (v < med) signs.push(-1);
+        }
+        const n1 = signs.filter(s => s === 1).length;
+        const n2 = signs.filter(s => s === -1).length;
+        if (n1 === 0 || n2 === 0) {
+          return { valid: false, reason: "تمام مقادیر در یک سمت میانه قرار دارند." };
+        }
+        let R = 1;
+        for (let i = 1; i < signs.length; i++) {
+          if (signs[i] !== signs[i - 1]) R++;
+        }
+        const N = n1 + n2;
+        const E = (2 * n1 * n2) / N + 1;
+        const Var = (2 * n1 * n2 * (2 * n1 * n2 - N)) / (N * N * (N - 1));
+        const Z = Var > 0 ? (R - E) / Math.sqrt(Var) : 0;
+        const p = normalTwoTailedP(Z);
+        const homogeneous = p >= 0.05;
+        const verdict = homogeneous ? "همگن و تصادفی" : "ناهمگن (غیرتصادفی)";
+        return { valid: true, n, med, n1, n2, R, E, Var, Z, p, homogeneous, verdict };
+      }
+
+      function computeFrequencyAnalysis(vals) {
+        const n = vals.length;
+        if (n < 3) {
+          return { valid: false, reason: "برای تحلیل فراوانی حداقل ۳ داده معتبر لازم است." };
+        }
+        const mx = mean(vals);
+        const sx = stdSample(vals);
+        const nonPositiveCount = vals.filter(v => v <= 0).length;
+        const hasLog = nonPositiveCount === 0;
+        let my = NaN, sy = NaN, gy = 0;
+        if (hasLog) {
+          const logVals = vals.map(v => Math.log10(v));
+          my = mean(logVals);
+          sy = stdSample(logVals);
+          gy = skewnessSample(logVals);
+        }
+
+        function evalDist(key, T) {
+          if (!Number.isFinite(T) || T <= 1) return NaN;
+          const pExc = 1 / T;
+          const pNonExc = 1 - pExc;
+          if (key === "normal") {
+            return mx + normInv(pNonExc) * sx;
+          }
+          if (key === "gumbel") {
+            const yT = -Math.log(-Math.log(pNonExc));
+            const kT = (Math.sqrt(6) / Math.PI) * (yT - 0.5772156649);
+            return mx + kT * sx;
+          }
+          if (key === "lognormal") {
+            if (!hasLog) return NaN;
+            return Math.pow(10, my + normInv(pNonExc) * sy);
+          }
+          if (key === "lp3") {
+            if (!hasLog) return NaN;
+            const z = normInv(pNonExc);
+            let kT = z;
+            if (Math.abs(gy) >= 1e-4) {
+              const k = gy / 6;
+              const inner = (z - k) * k + 1;
+              if (inner <= 0) return NaN;
+              kT = (2 / gy) * (Math.pow(inner, 3) - 1);
+            }
+            return Math.pow(10, my + kT * sy);
+          }
+          return NaN;
+        }
+
+        const sortedDesc = [...vals].sort((a, b) => b - a);
+        const obsPoints = sortedDesc.map((val, idx) => {
+          const m = idx + 1;
+          return { m, T: (n + 1) / m, pExc: (m / (n + 1)) * 100, value: val };
+        });
+
+        const distKeys = ["normal", "lognormal", "gumbel", "lp3"];
+        const distributions = {};
+        let bestKey = null;
+        let bestRmse = Infinity;
+
+        for (const key of distKeys) {
+          const available = (key === "lognormal" || key === "lp3") ? hasLog : true;
+          const quantiles = {};
+          for (const T of RETURN_PERIODS) {
+            quantiles[T] = available ? evalDist(key, T) : NaN;
+          }
+
+          let rmse = NaN, r2 = NaN;
+          if (available) {
+            const pairs = obsPoints
+              .map(pt => ({ o: pt.value, p: evalDist(key, pt.T) }))
+              .filter(pr => Number.isFinite(pr.p));
+            if (pairs.length >= 3) {
+              const oMean = mean(pairs.map(pr => pr.o));
+              let ssRes = 0, ssTot = 0;
+              for (const pr of pairs) {
+                ssRes += (pr.o - pr.p) ** 2;
+                ssTot += (pr.o - oMean) ** 2;
+              }
+              rmse = Math.sqrt(ssRes / pairs.length);
+              r2 = ssTot > 0 ? Math.max(-1, 1 - ssRes / ssTot) : 1;
+              if (rmse < bestRmse) {
+                bestRmse = rmse;
+                bestKey = key;
+              }
+            }
+          }
+
+          distributions[key] = {
+            ...DIST_META[key],
+            available,
+            quantiles,
+            rmse,
+            r2,
+            evalAt: T => available ? evalDist(key, T) : NaN
+          };
+        }
+
+        return { valid: true, n, mx, sx, hasLog, nonPositiveCount, my, sy, gy, obsPoints, distributions, bestKey };
+      }
+
+      // ============================================================
+      // 4. Full Analysis Pipeline
+      // ============================================================
+      function runAnalysis() {
+        const raw = state.rawRows.map((r, idx) => ({
+          idx,
+          label: r.label || String(idx + 1),
+          rawVal: (r.value === null || r.value === undefined || !Number.isFinite(r.value)) ? null : Number(r.value)
+        }));
+
+        const validRaw = raw.filter(r => r.rawVal !== null).map(r => r.rawVal);
+        const missingCount = raw.length - validRaw.length;
+        const meanRaw = validRaw.length ? mean(validRaw) : NaN;
+
+        const records = raw.map((r, idx) => {
+          let imputed = r.rawVal;
+          const wasMissing = r.rawVal === null;
+          let methodNote = "داده ثبت‌شده";
+
+          if (wasMissing) {
+            if (state.missingStrategy === "drop") {
+              imputed = null;
+              methodNote = "مفقود — حذف از تحلیل";
+            } else if (state.missingStrategy === "mean") {
+              imputed = Number.isFinite(meanRaw) ? meanRaw : null;
+              methodNote = "مفقود — بازسازی با میانگین سری";
+            } else {
+              let prevIdx = -1, nextIdx = -1;
+              for (let i = idx - 1; i >= 0; i--) { if (raw[i].rawVal !== null) { prevIdx = i; break; } }
+              for (let i = idx + 1; i < raw.length; i++) { if (raw[i].rawVal !== null) { nextIdx = i; break; } }
+              if (prevIdx !== -1 && nextIdx !== -1) {
+                const v0 = raw[prevIdx].rawVal;
+                const v1 = raw[nextIdx].rawVal;
+                imputed = v0 + (v1 - v0) * ((idx - prevIdx) / (nextIdx - prevIdx));
+                methodNote = "مفقود — بازسازی با درون‌یابی خطی";
+              } else if (prevIdx !== -1) {
+                imputed = raw[prevIdx].rawVal;
+                methodNote = "مفقود — جایگزینی با نزدیک‌ترین داده قبلی";
+              } else if (nextIdx !== -1) {
+                imputed = raw[nextIdx].rawVal;
+                methodNote = "مفقود — جایگزینی با نزدیک‌ترین داده بعدی";
+              } else {
+                imputed = null;
+                methodNote = "مفقود — بدون داده مرجع";
+              }
+            }
+          }
+
+          return {
+            ...r,
+            wasMissing,
+            imputedVal: imputed,
+            isOutlier: false,
+            excluded: false,
+            analysisVal: imputed,
+            status: wasMissing ? (imputed !== null ? "imputed" : "missing") : "valid",
+            note: methodNote
+          };
+        });
+
+        const valsForIqr = records.filter(r => r.imputedVal !== null).map(r => r.imputedVal).sort((a, b) => a - b);
+        let q1 = NaN, q3 = NaN, iqr = NaN, lowFence = NaN, highFence = NaN;
+        if (valsForIqr.length >= 4) {
+          q1 = quantileLinear(valsForIqr, 0.25);
+          q3 = quantileLinear(valsForIqr, 0.75);
+          iqr = q3 - q1;
+          lowFence = q1 - 1.5 * iqr;
+          highFence = q3 + 1.5 * iqr;
+          for (const rec of records) {
+            if (rec.imputedVal !== null && (rec.imputedVal < lowFence || rec.imputedVal > highFence)) {
+              rec.isOutlier = true;
+              rec.status = "outlier";
+              const side = rec.imputedVal > highFence ? "بالاتر از حد فوقانی" : "پایین‌تر از حد تحتانی";
+              rec.note = (rec.wasMissing ? "بازسازی‌شده و " : "") + `داده پرت (${side})`;
+              if (state.excludeOutliers) {
+                rec.excluded = true;
+                rec.analysisVal = null;
+                rec.note += " — حذف‌شده از تحلیل";
+              }
+            }
+          }
+        }
+
+        const analysisRecords = records.filter(r => r.analysisVal !== null);
+        const vals = analysisRecords.map(r => r.analysisVal);
+        const outlierCount = records.filter(r => r.isOutlier).length;
+        const imputedCount = records.filter(r => r.wasMissing && r.imputedVal !== null).length;
+
+        const m = mean(vals);
+        const s = stdSample(vals);
+        const cv = (Number.isFinite(m) && m !== 0 && Number.isFinite(s)) ? (s / Math.abs(m)) : NaN;
+        const cs = skewnessSample(vals);
+        const minV = vals.length ? Math.min(...vals) : NaN;
+        const maxV = vals.length ? Math.max(...vals) : NaN;
+        const medV = median(vals);
+        const linReg = linearRegression(vals);
+
+        const mk = mannKendallTest(vals);
+        const runT = runTestAroundMedian(vals);
+        const freq = computeFrequencyAnalysis(vals);
+
+        const sortedDesc = [...vals].sort((a, b) => b - a);
+        const fdcPoints = sortedDesc.map((v, i) => ({
+          rank: i + 1,
+          pExc: ((i + 1) / (sortedDesc.length + 1)) * 100,
+          value: v
+        }));
+
+        state.analysis = {
+          records, analysisRecords, vals,
+          totalCount: records.length,
+          validAnalysisCount: vals.length,
+          missingCount, imputedCount, outlierCount,
+          q1, q3, iqr, lowFence, highFence,
+          mean: m, std: s, cv, cs, min: minV, max: maxV, median: medV,
+          linReg, mk, runT, freq, fdcPoints
+        };
+      }
+
+      // ============================================================
+      // 5. Tooltip & Toast Utilities
+      // ============================================================
+      const tooltipEl = document.getElementById("tooltip");
+      function showTooltip(evt, html) {
+        tooltipEl.innerHTML = html;
+        tooltipEl.classList.add("visible");
+        positionTooltip(evt);
+      }
+      function positionTooltip(evt) {
+        const pad = 12;
+        const rect = tooltipEl.getBoundingClientRect();
+        let left = evt.clientX + pad;
+        let top = evt.clientY + pad;
+        if (left + rect.width > window.innerWidth - 10) left = evt.clientX - rect.width - pad;
+        if (top + rect.height > window.innerHeight - 10) top = evt.clientY - rect.height - pad;
+        tooltipEl.style.left = Math.max(8, left) + "px";
+        tooltipEl.style.top = Math.max(8, top) + "px";
+      }
+      function hideTooltip() {
+        tooltipEl.classList.remove("visible");
+      }
+
+      let toastTimer = null;
+      function showToast(msg, tone = "info") {
+        const el = document.getElementById("toast");
+        const dotColor = tone === "success" ? "var(--success)" : tone === "error" ? "var(--error)" : "var(--primary)";
+        el.innerHTML = `<span class="dot" style="background:${dotColor}"></span><span>${escapeHtml(msg)}</span>`;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2900);
+      }
+
+      function unit() {
+        return state.mode === "rain" ? "mm" : "m³/s";
+      }
+
+      function niceTicks(minVal, maxVal, count = 5) {
+        if (!Number.isFinite(minVal) || !Number.isFinite(maxVal)) return [0, 1];
+        if (minVal === maxVal) {
+          const d = Math.abs(minVal) * 0.2 || 1;
+          minVal -= d; maxVal += d;
+        }
+        const span = maxVal - minVal;
+        const rawStep = span / Math.max(1, count);
+        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const norm = rawStep / mag;
+        let step;
+        if (norm <= 1) step = 1 * mag;
+        else if (norm <= 2) step = 2 * mag;
+        else if (norm <= 2.5) step = 2.5 * mag;
+        else if (norm <= 5) step = 5 * mag;
+        else step = 10 * mag;
+        const start = Math.floor(minVal / step) * step;
+        const end = Math.ceil(maxVal / step) * step;
+        const ticks = [];
+        for (let v = start; v <= end + step * 0.001; v += step) {
+          ticks.push(Number(v.toFixed(6)));
+        }
+        return ticks;
+      }
+
+      function bindHoverTargets(container) {
+        container.querySelectorAll("[data-tip]").forEach(el => {
+          el.style.cursor = "pointer";
+          el.addEventListener("mouseenter", e => showTooltip(e, el.getAttribute("data-tip")));
+          el.addEventListener("mousemove", positionTooltip);
+          el.addEventListener("mouseleave", hideTooltip);
+        });
+      }
+
+      // ============================================================
+      // 6. Rendering Functions
+      // ============================================================
+      function updateHeaderUI() {
+        document.getElementById("modeRainBtn").classList.toggle("active", state.mode === "rain");
+        document.getElementById("modeFlowBtn").classList.toggle("active", state.mode === "flow");
+        document.getElementById("stationBadge").textContent = state.mode === "rain" ? "تحلیل بارش (mm)" : "تحلیل دبی (m³/s)";
+        document.getElementById("presetSelect").value = state.datasetId;
+        document.getElementById("missingStrategy").value = state.missingStrategy;
+        document.getElementById("excludeOutliers").checked = state.excludeOutliers;
+
+        const alertEl = document.getElementById("globalAlert");
+        const a = state.analysis;
+        if (!a || a.validAnalysisCount < 3) {
+          alertEl.className = "alert-box alert-error";
+          alertEl.textContent = "تعداد داده‌های معتبر برای انجام تحلیل‌های آماری کافی نیست (حداقل ۳ داده معتبر مورد نیاز است).";
+        } else if (a.missingCount > 0 || a.outlierCount > 0) {
+          alertEl.className = "alert-box";
+          const parts = [];
+          if (a.missingCount > 0) {
+            parts.push(`<span class="text-warning font-medium">• ${a.missingCount} داده مفقود شناسایی شد (${state.missingStrategy === "linear" ? "درون‌یابی خطی" : state.missingStrategy === "mean" ? "میانگین سری" : "حذف‌شده"}).</span>`);
+          }
+          if (a.outlierCount > 0) {
+            parts.push(`<span class="text-error font-medium">• ${a.outlierCount} داده پرت (خارج از محدوده IQR) شناسایی شد (${state.excludeOutliers ? "حذف‌شده از تحلیل" : "حفظ‌شده در تحلیل"}).</span>`);
+          }
+          alertEl.innerHTML = parts.join("");
+        } else {
+          alertEl.className = "hidden";
+        }
+
+        const tab4 = document.querySelector('[data-tab="idf_fdc"]');
+        if (tab4) tab4.textContent = state.mode === "rain" ? "۴. منحنی‌های IDF" : "۴. منحنی تداوم جریان (FDC)";
+        document.getElementById("exportIdfFdcLabel").textContent = state.mode === "rain" ? "جدول شدت بارش IDF (CSV)" : "جدول تداوم جریان FDC (CSV)";
+        document.getElementById("exportSvgIdfFdcLabel").textContent = state.mode === "rain" ? "منحنی‌های IDF" : "منحنی تداوم جریان (FDC)";
+      }
+
+      function updateTabsUI() {
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          const isActive = btn.getAttribute("data-tab") === state.activeTab;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+        ["qc", "tests", "freq", "idf_fdc", "export"].forEach(id => {
+          document.getElementById("panel-" + id).classList.toggle("hidden", state.activeTab !== id);
+        });
+      }
+
+      function renderQcTab() {
+        const a = state.analysis;
+        const u = unit();
+        const kpis = [
+          { label: "کل / معتبر", val: `${a.totalCount} / ${a.validAnalysisCount}` },
+          { label: "مفقود", val: `${a.missingCount}`, accent: a.missingCount > 0 ? "var(--warning)" : null },
+          { label: "پرت (IQR)", val: `${a.outlierCount}`, accent: a.outlierCount > 0 ? "var(--error)" : null },
+          { label: `میانگین (${u})`, val: fmt(a.mean, 2) },
+          { label: `انحراف معیار (${u})`, val: fmt(a.std, 2) },
+          { label: "ضریب تغییرات (Cv)", val: fmt(a.cv, 3) },
+          { label: "ضریب چولگی (Cs)", val: fmt(a.cs, 3) },
+          { label: "کمینه / بیشینه", val: `${fmt(a.min, 1)} – ${fmt(a.max, 1)}` }
+        ];
+        document.getElementById("qcKpiGrid").innerHTML = kpis.map(k => `
+          <div class="kpi-card">
+            <div class="text-xs muted truncate">${escapeHtml(k.label)}</div>
+            <div class="kpi-val tabular-nums truncate" ${k.accent ? `style="color:${k.accent}"` : ""}>${escapeHtml(k.val)}</div>
+          </div>
+        `).join("");
+
+        const wrap = document.getElementById("qcChartWrap");
+        const plotted = a.records;
+        const plottedVals = plotted.map(r => r.imputedVal).filter(v => v !== null);
+        if (!plottedVals.length) {
+          wrap.innerHTML = `<div class="text-xs muted text-center" style="padding:32px;">داده‌ای برای نمایش وجود ندارد.</div>`;
+        } else {
+          const W = 900, H = 310;
+          const pad = { top: 20, right: 24, bottom: 56, left: 60 };
+          const cw = W - pad.left - pad.right;
+          const ch = H - pad.top - pad.bottom;
+
+          const ticks = niceTicks(Math.min(0, ...plottedVals), Math.max(...plottedVals) * 1.1, 5);
+          const yMin = ticks[0];
+          const yMax = ticks[ticks.length - 1];
+          const yScale = v => pad.top + ch - ((v - yMin) / (yMax - yMin || 1)) * ch;
+          const n = plotted.length;
+          const xCenter = i => n === 1 ? pad.left + cw / 2 : pad.left + ((i + 0.5) / n) * cw;
+          const barW = Math.max(4, Math.min(24, (cw / n) * 0.65));
+
+          let svg = `<svg id="svg-qc" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" dir="ltr">`;
+          ticks.forEach(t => {
+            const y = yScale(t);
+            svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+            svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${fmt(t, t % 1 === 0 ? 0 : 1)}</text>`;
+          });
+          svg += `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+          svg += `<line x1="${pad.left}" y1="${yScale(0)}" x2="${W - pad.right}" y2="${yScale(0)}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+
+          if (Number.isFinite(a.mean)) {
+            const ym = yScale(a.mean);
+            svg += `<line x1="${pad.left}" y1="${ym}" x2="${W - pad.right}" y2="${ym}" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+            svg += `<text x="${W - pad.right - 4}" y="${ym - 6}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">Mean: ${fmt(a.mean, 1)}</text>`;
+          }
+
+          if (a.vals.length >= 2) {
+            const firstIdx = plotted.findIndex(r => r.analysisVal !== null);
+            let lastIdx = -1;
+            for (let i = plotted.length - 1; i >= 0; i--) { if (plotted[i].analysisVal !== null) { lastIdx = i; break; } }
+            const y0 = a.linReg.intercept;
+            const y1 = a.linReg.intercept + a.linReg.slope * (a.vals.length - 1);
+            svg += `<line x1="${xCenter(firstIdx)}" y1="${yScale(y0)}" x2="${xCenter(lastIdx)}" y2="${yScale(y1)}" stroke="var(--chart-2)" stroke-width="2" stroke-dasharray="5,3"/>`;
+          }
+
+          if (state.mode === "rain") {
+            plotted.forEach((r, i) => {
+              if (r.imputedVal === null) return;
+              const x = xCenter(i) - barW / 2;
+              const yTop = yScale(Math.max(0, r.imputedVal));
+              const yBase = yScale(0);
+              const h = Math.max(1, yBase - yTop);
+              const fill = r.isOutlier ? "var(--error)" : r.wasMissing ? "var(--warning)" : "var(--chart-1)";
+              const op = r.excluded ? "0.35" : "0.88";
+              const tip = escapeHtml(`<div dir="rtl"><div class="font-bold">${r.label}</div><div>مقدار: <span class="font-mono">${fmt(r.imputedVal, 2)} ${u}</span></div><div class="muted">${r.note}</div></div>`);
+              svg += `<rect x="${x}" y="${yTop}" width="${barW}" height="${h}" rx="2" fill="${fill}" opacity="${op}" data-tip="${tip}"/>`;
+            });
+          } else {
+            const pts = [];
+            plotted.forEach((r, i) => {
+              if (r.imputedVal !== null) pts.push({ x: xCenter(i), y: yScale(r.imputedVal), r });
+            });
+            if (pts.length > 1) {
+              const areaD = `M ${pts[0].x} ${yScale(0)} ` + pts.map(p => `L ${p.x} ${p.y}`).join(" ") + ` L ${pts[pts.length - 1].x} ${yScale(0)} Z`;
+              const lineD = pts.map((p, idx) => (idx === 0 ? "M " : "L ") + `${p.x} ${p.y}`).join(" ");
+              svg += `<path d="${areaD}" fill="var(--chart-1)" opacity="0.16"/>`;
+              svg += `<path d="${lineD}" fill="none" stroke="var(--chart-1)" stroke-width="2.2"/>`;
+            }
+            pts.forEach(p => {
+              const r = p.r;
+              const fill = r.isOutlier ? "var(--error)" : r.wasMissing ? "var(--warning)" : "var(--chart-1)";
+              const radius = (r.isOutlier || r.wasMissing) ? 5.5 : 3.5;
+              const op = r.excluded ? "0.4" : "1";
+              const tip = escapeHtml(`<div dir="rtl"><div class="font-bold">${r.label}</div><div>مقدار: <span class="font-mono">${fmt(r.imputedVal, 2)} ${u}</span></div><div class="muted">${r.note}</div></div>`);
+              svg += `<circle cx="${p.x}" cy="${p.y}" r="${radius}" fill="${fill}" stroke="var(--card)" stroke-width="1.5" opacity="${op}" data-tip="${tip}"/>`;
+            });
+          }
+
+          const step = Math.max(1, Math.ceil(n / 12));
+          plotted.forEach((r, i) => {
+            if (i % step === 0 || i === n - 1) {
+              const x = xCenter(i);
+              svg += `<text x="${x}" y="${pad.top + ch + 18}" text-anchor="end" transform="rotate(-35 ${x} ${pad.top + ch + 18})" fill="var(--muted-foreground)" font-size="12">${escapeHtml(r.label)}</text>`;
+            }
+          });
+          svg += `<text x="16" y="${pad.top + ch / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.top + ch / 2})" fill="var(--muted-foreground)" font-size="12">${u}</text>`;
+          svg += `</svg>`;
+          wrap.innerHTML = svg;
+          bindHoverTargets(wrap);
+        }
+
+        const fenceEl = document.getElementById("qcFenceInfo");
+        if (Number.isFinite(a.iqr)) {
+          fenceEl.innerHTML = `
+            <span>چارک اول (Q1): <strong class="tabular-nums">${fmt(a.q1, 2)}</strong></span>
+            <span>میانه (Q2): <strong class="tabular-nums">${fmt(a.median, 2)}</strong></span>
+            <span>چارک سوم (Q3): <strong class="tabular-nums">${fmt(a.q3, 2)}</strong></span>
+            <span>حد پایین IQR: <strong class="tabular-nums">${fmt(a.lowFence, 2)}</strong></span>
+            <span>حد بالا IQR: <strong class="tabular-nums">${fmt(a.highFence, 2)}</strong></span>
+            <span>شیب خط روند خطی: <strong class="tabular-nums">${fmt(a.linReg.slope, 3)} ${u}/سال</strong></span>
+          `;
+        } else {
+          fenceEl.innerHTML = "";
+        }
+
+        const rowsToShow = state.qcFilter === "flagged"
+          ? a.records.filter(r => r.wasMissing || r.isOutlier)
+          : a.records;
+        const tbody = document.getElementById("qcTableBody");
+        if (!rowsToShow.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center muted" style="padding:24px;">هیچ رکورد مفقود یا پرتی یافت نشد.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rowsToShow.map(r => {
+          let badge = `<span class="badge badge-success">سالم</span>`;
+          if (r.isOutlier && r.excluded) badge = `<span class="badge badge-error">پرت (حذف)</span>`;
+          else if (r.isOutlier) badge = `<span class="badge badge-error">پرت</span>`;
+          else if (r.wasMissing && r.imputedVal !== null) badge = `<span class="badge badge-warning">بازسازی‌شده</span>`;
+          else if (r.wasMissing) badge = `<span class="badge badge-muted">حذف‌شده</span>`;
+          return `
+            <tr>
+              <td class="tabular-nums muted">${r.idx + 1}</td>
+              <td class="font-medium tabular-nums">${escapeHtml(r.label)}</td>
+              <td class="tabular-nums">${r.rawVal !== null ? fmt(r.rawVal, 2) : "—"}</td>
+              <td class="tabular-nums font-semibold">${r.analysisVal !== null ? fmt(r.analysisVal, 2) : "—"}</td>
+              <td>${badge}</td>
+              <td class="muted">${escapeHtml(r.note)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderTestsTab() {
+        const a = state.analysis;
+        const mk = a.mk;
+        const rt = a.runT;
+        const u = unit();
+
+        const mkBadge = document.getElementById("mkVerdictBadge");
+        const mkMetrics = document.getElementById("mkMetrics");
+        const mkConc = document.getElementById("mkConclusion");
+        if (!mk.valid) {
+          mkBadge.className = "badge badge-muted";
+          mkBadge.textContent = "نامعتبر";
+          mkMetrics.innerHTML = "";
+          mkConc.textContent = mk.reason;
+        } else {
+          mkBadge.className = mk.trend === "no_trend" ? "badge badge-success" : "badge badge-warning";
+          mkBadge.textContent = mk.trend === "no_trend" ? "بدون روند" : (mk.trend === "increasing" ? "روند افزایشی" : "روند کاهشی");
+          mkMetrics.innerHTML = [
+            ["آماره S", fmt(mk.S, 0)],
+            ["واریانس Var(S)", fmt(mk.varS, 2)],
+            ["آماره Z", fmt(mk.Z, 3)],
+            ["مقدار p-value", fmt(mk.p, 4)],
+            ["شیب سن (Q)", fmt(mk.senSlope, 3)],
+            ["تعداد داده (n)", mk.n]
+          ].map(([l, v]) => `
+            <div class="metric-box">
+              <div class="text-xs muted">${l}</div>
+              <div class="text-sm font-bold tabular-nums" style="margin-top:2px;">${v}</div>
+            </div>
+          `).join("");
+          mkConc.innerHTML = `<strong>نتیجه آزمون:</strong> ${mk.verdict}. مقدار <span class="font-mono">p = ${fmt(mk.p, 4)}</span> ${mk.p < 0.05 ? "کوچک‌تر از" : "بزرگ‌تر یا مساوی"} سطح معناداری <span class="font-mono">α = 0.05</span> است. نرخ تغییرات ناپارامتری (شیب سن) برابر <strong class="tabular-nums">${fmt(mk.senSlope, 3)} ${u}</strong> در هر گام زمانی برآورد می‌شود.`;
+        }
+
+        const rtBadge = document.getElementById("runVerdictBadge");
+        const rtMetrics = document.getElementById("runMetrics");
+        const rtConc = document.getElementById("runConclusion");
+        if (!rt.valid) {
+          rtBadge.className = "badge badge-muted";
+          rtBadge.textContent = "نامعتبر";
+          rtMetrics.innerHTML = "";
+          rtConc.textContent = rt.reason;
+        } else {
+          rtBadge.className = rt.homogeneous ? "badge badge-success" : "badge badge-error";
+          rtBadge.textContent = rt.verdict;
+          rtMetrics.innerHTML = [
+            ["میانه سری", fmt(rt.med, 2)],
+            ["n₁ (بالاتر) / n₂ (پایین‌تر)", `${rt.n1} / ${rt.n2}`],
+            ["تعداد ران (R)", rt.R],
+            ["امید ریاضی E(R)", fmt(rt.E, 2)],
+            ["آماره Z", fmt(rt.Z, 3)],
+            ["مقدار p-value", fmt(rt.p, 4)]
+          ].map(([l, v]) => `
+            <div class="metric-box">
+              <div class="text-xs muted">${l}</div>
+              <div class="text-sm font-bold tabular-nums" style="margin-top:2px;">${v}</div>
+            </div>
+          `).join("");
+          rtConc.innerHTML = `<strong>نتیجه آزمون:</strong> در سطح اطمینان ۹۵٪، سری داده <strong>${rt.verdict}</strong> تشخیص داده می‌شود (<span class="font-mono">|Z| = ${fmt(Math.abs(rt.Z), 3)}</span>، <span class="font-mono">p = ${fmt(rt.p, 4)}</span>). ${rt.homogeneous ? "بنابراین فرض ایستایی و استقلال داده‌ها برای تحلیل فراوانی قابل قبول است." : "توصیه می‌شود علت ناهمگنی (تغییر محل ایستگاه، ساخت سد یا تغییر کاربری حوضه) پیش از طراحی بررسی شود."}`;
+        }
+
+        const wrap = document.getElementById("trendChartWrap");
+        if (a.vals.length < 2) {
+          wrap.innerHTML = `<div class="text-xs muted text-center" style="padding:32px;">داده کافی برای ترسیم نمودار روند وجود ندارد.</div>`;
+          return;
+        }
+        const W = 900, H = 290;
+        const pad = { top: 20, right: 24, bottom: 54, left: 60 };
+        const cw = W - pad.left - pad.right;
+        const ch = H - pad.top - pad.bottom;
+        const senVals = mk.valid ? a.vals.map((_, i) => mk.senIntercept + mk.senSlope * i) : [];
+        const allY = [...a.vals, ...senVals, a.median];
+        const ticks = niceTicks(Math.min(...allY) * 0.9, Math.max(...allY) * 1.08, 5);
+        const yMin = ticks[0], yMax = ticks[ticks.length - 1];
+        const n = a.vals.length;
+        const xS = i => n === 1 ? pad.left + cw / 2 : pad.left + (i / (n - 1)) * cw;
+        const yS = v => pad.top + ch - ((v - yMin) / (yMax - yMin || 1)) * ch;
+
+        let svg = `<svg id="svg-trend" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" dir="ltr">`;
+        ticks.forEach(t => {
+          const y = yS(t);
+          svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+          svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${fmt(t, t % 1 === 0 ? 0 : 1)}</text>`;
+        });
+        svg += `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+        svg += `<line x1="${pad.left}" y1="${pad.top + ch}" x2="${W - pad.right}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+
+        const yMed = yS(a.median);
+        svg += `<line x1="${pad.left}" y1="${yMed}" x2="${W - pad.right}" y2="${yMed}" stroke="var(--chart-4)" stroke-width="1.8" stroke-dasharray="6,4"/>`;
+        svg += `<text x="${W - pad.right - 4}" y="${yMed - 6}" text-anchor="end" fill="var(--chart-4)" font-size="12">Median: ${fmt(a.median, 1)}</text>`;
+
+        const pathD = a.vals.map((v, i) => `${i === 0 ? "M" : "L"} ${xS(i)} ${yS(v)}`).join(" ");
+        svg += `<path d="${pathD}" fill="none" stroke="var(--chart-1)" stroke-width="2"/>`;
+
+        if (mk.valid) {
+          svg += `<line x1="${xS(0)}" y1="${yS(senVals[0])}" x2="${xS(n - 1)}" y2="${yS(senVals[n - 1])}" stroke="var(--chart-3)" stroke-width="2.5"/>`;
+        }
+
+        const step = Math.max(1, Math.ceil(n / 12));
+        a.analysisRecords.forEach((r, i) => {
+          const tip = escapeHtml(`<div dir="rtl"><div class="font-bold">${r.label}</div><div>مقدار: <span class="font-mono">${fmt(r.analysisVal, 2)} ${u}</span></div></div>`);
+          svg += `<circle cx="${xS(i)}" cy="${yS(r.analysisVal)}" r="3.5" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.2" data-tip="${tip}"/>`;
+          if (i % step === 0 || i === n - 1) {
+            const xx = xS(i);
+            svg += `<text x="${xx}" y="${pad.top + ch + 18}" text-anchor="end" transform="rotate(-35 ${xx} ${pad.top + ch + 18})" fill="var(--muted-foreground)" font-size="12">${escapeHtml(r.label)}</text>`;
+          }
+        });
+        svg += `<text x="16" y="${pad.top + ch / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.top + ch / 2})" fill="var(--muted-foreground)" font-size="12">${u}</text>`;
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+        bindHoverTargets(wrap);
+      }
+
+      function renderFreqTab() {
+        const a = state.analysis;
+        const f = a.freq;
+        const u = unit();
+        const warnEl = document.getElementById("freqWarning");
+        const gofCards = document.getElementById("gofCards");
+        const tbody = document.getElementById("freqTableBody");
+        const legendEl = document.getElementById("freqLegend");
+        const chartWrap = document.getElementById("freqChartWrap");
+
+        if (!f.valid) {
+          warnEl.className = "alert-box alert-error";
+          warnEl.textContent = f.reason;
+          gofCards.innerHTML = "";
+          tbody.innerHTML = "";
+          chartWrap.innerHTML = "";
+          return;
+        }
+
+        if (!f.hasLog) {
+          warnEl.className = "alert-box alert-warning";
+          warnEl.textContent = `سری شامل ${f.nonPositiveCount} مقدار صفر یا منفی است؛ بنابراین توزیع‌های لگاریتمی (لوگ-نرمال و لوگ-پیرسون ۳) محاسبه نشدند.`;
+        } else {
+          warnEl.className = "hidden";
+        }
+
+        const keys = ["normal", "lognormal", "gumbel", "lp3"];
+        legendEl.innerHTML = `<span class="legend-item"><span class="dot" style="background:var(--foreground)"></span>مشاهدات (وایبول)</span>` +
+          keys.map(k => {
+            const d = f.distributions[k];
+            if (!d.available) return "";
+            return `<span class="legend-item"><span class="line-swatch" style="background:${d.color}"></span>${d.short}</span>`;
+          }).join("");
+
+        gofCards.innerHTML = keys.map(k => {
+          const d = f.distributions[k];
+          const isBest = k === f.bestKey;
+          return `
+            <div class="card stack-sm ${isBest ? "gof-best" : ""}" style="padding:14px;">
+              <div class="between">
+                <div class="row min-w-0">
+                  <span class="dot" style="background:${d.color}"></span>
+                  <span class="text-xs font-bold truncate">${d.label}</span>
+                </div>
+                ${isBest ? `<span class="badge badge-primary">توزیع برتر</span>` : ""}
+              </div>
+              ${d.available ? `
+                <div class="gof-sep">
+                  <div>
+                    <div class="muted">RMSE</div>
+                    <div class="font-bold tabular-nums">${fmt(d.rmse, 2)}</div>
+                  </div>
+                  <div>
+                    <div class="muted">R²</div>
+                    <div class="font-bold tabular-nums">${fmt(d.r2, 4)}</div>
+                  </div>
+                </div>
+              ` : `<div class="text-xs muted">غیرقابل محاسبه (داده ≤ 0)</div>`}
+            </div>
+          `;
+        }).join("");
+
+        const bestDist = f.bestKey ? f.distributions[f.bestKey] : null;
+        document.getElementById("bestDistSummary").textContent = bestDist
+          ? `توزیع برتر بر اساس کمترین RMSE: ${bestDist.label}`
+          : "";
+
+        tbody.innerHTML = keys.map(k => {
+          const d = f.distributions[k];
+          const isBest = k === f.bestKey;
+          return `
+            <tr class="${isBest ? "row-best" : ""}">
+              <td class="font-semibold whitespace-nowrap">
+                <span class="row">
+                  <span class="dot" style="background:${d.color}"></span>
+                  ${d.label}
+                  ${isBest ? `<span class="badge badge-primary" style="padding:1px 7px;">برتر</span>` : ""}
+                </span>
+              </td>
+              ${RETURN_PERIODS.map(T => `<td class="text-center tabular-nums ${T === 25 || T === 50 || T === 100 ? "font-bold" : ""}">${d.available ? fmt(d.quantiles[T], 1) : "—"}</td>`).join("")}
+              <td class="text-center tabular-nums font-medium">${d.available ? fmt(d.rmse, 2) : "—"}</td>
+              <td class="text-center tabular-nums font-medium">${d.available ? fmt(d.r2, 4) : "—"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("lp3ParamsNote").innerHTML = f.hasLog
+          ? `پارامترهای لگاریتمی (<span class="font-mono">log<sub>10</sub></span>): میانگین <strong class="tabular-nums">${fmt(f.my, 4)}</strong> • انحراف معیار <strong class="tabular-nums">${fmt(f.sy, 4)}</strong> • ضریب چولگی نمونه (G) <strong class="tabular-nums">${fmt(f.gy, 4)}</strong> • محاسبه K<sub>T</sub> در لوگ-پیرسون ۳ با تقریب ویلسون-هیلفرتی.`
+          : `پارامترهای لگاریتمی به‌دلیل وجود مقدار ≤ 0 در دسترس نیستند.`;
+
+        const W = 900, H = 360;
+        const pad = { top: 24, right: 28, bottom: 52, left: 66 };
+        const cw = W - pad.left - pad.right;
+        const ch = H - pad.top - pad.bottom;
+
+        const minT = 1.05, maxT = 220;
+        const logMin = Math.log10(minT), logMax = Math.log10(maxT);
+        const xS = T => pad.left + ((Math.log10(T) - logMin) / (logMax - logMin)) * cw;
+
+        const sampleTs = [];
+        for (let i = 0; i <= 50; i++) {
+          sampleTs.push(Math.pow(10, Math.log10(1.1) + (i / 50) * (Math.log10(200) - Math.log10(1.1))));
+        }
+
+        const allY = f.obsPoints.map(p => p.value);
+        keys.forEach(k => {
+          const d = f.distributions[k];
+          if (!d.available) return;
+          RETURN_PERIODS.forEach(T => {
+            const v = d.quantiles[T];
+            if (Number.isFinite(v)) allY.push(v);
+          });
+        });
+        const yTicks = niceTicks(Math.max(0, Math.min(...allY) * 0.85), Math.max(...allY) * 1.08, 6);
+        const yMin = yTicks[0], yMax = yTicks[yTicks.length - 1];
+        const yS = v => pad.top + ch - ((v - yMin) / (yMax - yMin || 1)) * ch;
+
+        let svg = `<svg id="svg-freq" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" dir="ltr">`;
+        [1.1, 2, 5, 10, 20, 50, 100, 200].forEach(T => {
+          const x = xS(T);
+          svg += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + ch}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+          if (T >= 2) svg += `<text x="${x}" y="${pad.top + ch + 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${T}</text>`;
+        });
+        yTicks.forEach(t => {
+          const y = yS(t);
+          svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+          svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${fmt(t, t % 1 === 0 ? 0 : 1)}</text>`;
+        });
+        svg += `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+        svg += `<line x1="${pad.left}" y1="${pad.top + ch}" x2="${W - pad.right}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+
+        keys.forEach(k => {
+          const d = f.distributions[k];
+          if (!d.available) return;
+          const pts = sampleTs.map(T => ({ T, v: d.evalAt(T) }))
+            .filter(p => Number.isFinite(p.v) && p.v >= yMin - (yMax - yMin) * 0.2 && p.v <= yMax + (yMax - yMin) * 0.2);
+          if (pts.length < 2) return;
+          const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${xS(p.T)} ${yS(p.v)}`).join(" ");
+          svg += `<path d="${pathD}" fill="none" stroke="${d.color}" stroke-width="${k === f.bestKey ? 2.8 : 1.9}" opacity="${k === f.bestKey ? 1 : 0.85}"/>`;
+        });
+
+        f.obsPoints.forEach(pt => {
+          if (pt.T < minT || pt.T > maxT) return;
+          const tip = escapeHtml(`<div dir="rtl"><div class="font-bold">داده تجربی (رتبه ${pt.m})</div><div>دوره بازگشت وایبول: <span class="font-mono">${fmt(pt.T, 2)} سال</span></div><div>مقدار: <span class="font-mono">${fmt(pt.value, 2)} ${u}</span></div></div>`);
+          svg += `<circle cx="${xS(pt.T)}" cy="${yS(pt.value)}" r="4" fill="var(--foreground)" stroke="var(--card)" stroke-width="1.3" data-tip="${tip}"/>`;
+        });
+
+        svg += `<text x="${pad.left + cw / 2}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Return Period T (years) — Log Scale</text>`;
+        svg += `<text x="16" y="${pad.top + ch / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.top + ch / 2})" fill="var(--muted-foreground)" font-size="12">${u}</text>`;
+        svg += `</svg>`;
+        chartWrap.innerHTML = svg;
+        bindHoverTargets(chartWrap);
+      }
+
+      function getSelectedIdfData() {
+        const f = state.analysis.freq;
+        if (!f.valid) return null;
+        let distKey = state.idfDist === "best" ? f.bestKey : state.idfDist;
+        if (!distKey || !f.distributions[distKey] || !f.distributions[distKey].available) {
+          distKey = f.bestKey || "gumbel";
+        }
+        const dist = f.distributions[distKey];
+        if (!dist || !dist.available) return null;
+        const b = Number.isFinite(state.idfExponent) ? Math.max(0.15, Math.min(0.5, state.idfExponent)) : 0.28;
+        const matrix = IDF_RETURN_PERIODS.map(T => {
+          const P24 = dist.quantiles[T];
+          const values = IDF_DURATIONS.map(tMin => {
+            const Pt = P24 * Math.pow(tMin / 1440, b);
+            const intensity = Pt / (tMin / 60);
+            return { tMin, Pt, intensity };
+          });
+          return { T, P24, values };
+        });
+        return { dist, b, matrix };
+      }
+
+      function renderIdfFdcTab() {
+        const idfBox = document.getElementById("idfContainer");
+        const fdcBox = document.getElementById("fdcContainer");
+
+        if (state.mode === "rain") {
+          idfBox.classList.remove("hidden");
+          fdcBox.classList.add("hidden");
+          document.getElementById("idfDistSelect").value = state.idfDist;
+          document.getElementById("idfExponentInput").value = state.idfExponent;
+
+          const data = getSelectedIdfData();
+          const chartWrap = document.getElementById("idfChartWrap");
+          const thead = document.getElementById("idfTableHead");
+          const tbody = document.getElementById("idfTableBody");
+          const legendEl = document.getElementById("idfLegend");
+
+          if (!data) {
+            chartWrap.innerHTML = `<div class="text-xs muted text-center" style="padding:32px;">داده کافی برای ترسیم منحنی IDF وجود ندارد.</div>`;
+            thead.innerHTML = ""; tbody.innerHTML = "";
+            return;
+          }
+
+          const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
+          legendEl.innerHTML = `<span class="text-xs font-medium">توزیع مبنا: ${data.dist.label}</span>` +
+            data.matrix.map((row, idx) => `<span class="legend-item"><span class="line-swatch" style="background:${colors[idx % colors.length]}"></span>T = ${row.T} سال</span>`).join("");
+
+          const W = 900, H = 350;
+          const pad = { top: 24, right: 28, bottom: 52, left: 66 };
+          const cw = W - pad.left - pad.right;
+          const ch = H - pad.top - pad.bottom;
+
+          const xMinLog = Math.log10(15), xMaxLog = Math.log10(1440);
+          const xS = t => pad.left + ((Math.log10(t) - xMinLog) / (xMaxLog - xMinLog)) * cw;
+          const allI = data.matrix.flatMap(r => r.values.map(v => v.intensity)).filter(Number.isFinite);
+          const yTicks = niceTicks(0, Math.max(...allI) * 1.08, 6);
+          const yMin = yTicks[0], yMax = yTicks[yTicks.length - 1];
+          const yS = v => pad.top + ch - ((v - yMin) / (yMax - yMin || 1)) * ch;
+
+          let svg = `<svg id="svg-idf" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" dir="ltr">`;
+          IDF_DURATIONS.forEach(t => {
+            const x = xS(t);
+            svg += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + ch}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+            svg += `<text x="${x}" y="${pad.top + ch + 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t >= 60 ? (t / 60) + "h" : t + "m"}</text>`;
+          });
+          yTicks.forEach(v => {
+            const y = yS(v);
+            svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+            svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${fmt(v, v % 1 === 0 ? 0 : 1)}</text>`;
+          });
+          svg += `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+          svg += `<line x1="${pad.left}" y1="${pad.top + ch}" x2="${W - pad.right}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+
+          data.matrix.forEach((row, idx) => {
+            const col = colors[idx % colors.length];
+            const pathD = row.values.map((v, i) => `${i === 0 ? "M" : "L"} ${xS(v.tMin)} ${yS(v.intensity)}`).join(" ");
+            svg += `<path d="${pathD}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+            row.values.forEach(v => {
+              const tip = escapeHtml(`<div dir="rtl"><div class="font-bold">دوره بازگشت ${row.T} ساله</div><div>مدت بارش: <span class="font-mono">${v.tMin} دقیقه</span></div><div>شدت بارش: <span class="font-mono">${fmt(v.intensity, 2)} mm/hr</span></div><div>عمق بارش: <span class="font-mono">${fmt(v.Pt, 2)} mm</span></div></div>`);
+              svg += `<circle cx="${xS(v.tMin)}" cy="${yS(v.intensity)}" r="3.5" fill="${col}" stroke="var(--card)" stroke-width="1" data-tip="${tip}"/>`;
+            });
+          });
+          svg += `<text x="${pad.left + cw / 2}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Duration (Log Scale)</text>`;
+          svg += `<text x="16" y="${pad.top + ch / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.top + ch / 2})" fill="var(--muted-foreground)" font-size="12">Intensity (mm/hr)</text>`;
+          svg += `</svg>`;
+          chartWrap.innerHTML = svg;
+          bindHoverTargets(chartWrap);
+
+          thead.innerHTML = `<tr>
+            <th>دوره بازگشت (سال)</th>
+            <th class="text-center tabular-nums">P<sub>24h</sub> (mm)</th>
+            ${IDF_DURATIONS.map(t => `<th class="text-center tabular-nums">${t >= 60 ? (t / 60) + " ساعت" : t + " دقیقه"}</th>`).join("")}
+          </tr>`;
+          tbody.innerHTML = data.matrix.map((row, idx) => `
+            <tr>
+              <td class="font-semibold whitespace-nowrap"><span class="row"><span class="dot" style="background:${colors[idx % colors.length]}"></span>T = ${row.T}</span></td>
+              <td class="text-center tabular-nums font-medium">${fmt(row.P24, 1)}</td>
+              ${row.values.map(v => `<td class="text-center tabular-nums">${fmt(v.intensity, 1)}</td>`).join("")}
+            </tr>
+          `).join("");
+        } else {
+          idfBox.classList.add("hidden");
+          fdcBox.classList.remove("hidden");
+          document.getElementById("fdcLogScale").checked = state.fdcLogScale;
+
+          const pts = state.analysis.fdcPoints;
+          const chartWrap = document.getElementById("fdcChartWrap");
+          const grid = document.getElementById("fdcIndicesGrid");
+          const tbody = document.getElementById("fdcTableBody");
+
+          if (pts.length < 2) {
+            chartWrap.innerHTML = `<div class="text-xs muted text-center" style="padding:32px;">داده کافی برای ترسیم منحنی تداوم جریان وجود ندارد.</div>`;
+            grid.innerHTML = ""; tbody.innerHTML = "";
+            return;
+          }
+
+          function interpFdc(targetP) {
+            if (targetP <= pts[0].pExc) return pts[0].value;
+            if (targetP >= pts[pts.length - 1].pExc) return pts[pts.length - 1].value;
+            for (let i = 0; i < pts.length - 1; i++) {
+              const a = pts[i], b = pts[i + 1];
+              if (targetP >= a.pExc && targetP <= b.pExc) {
+                return a.value + ((targetP - a.pExc) / (b.pExc - a.pExc || 1)) * (b.value - a.value);
+              }
+            }
+            return NaN;
+          }
+
+          const indices = [
+            { id: "Q10", p: 10, desc: "جریان‌های پرآب / طغیان‌های فصلی (طراحی سرریزها و ظرفیت‌های حداکثر)" },
+            { id: "Q25", p: 25, desc: "دبی فصل پرآب (تأمین نیاز کشت‌های بهاره و ذخیره‌سازی)" },
+            { id: "Q50", p: 50, desc: "دبی میانه (معرف رژیم عادی رودخانه در نیمی از زمان)" },
+            { id: "Q75", p: 75, desc: "شاخص جریان پایه متوسط (ارزیابی اطمینان تأمین آب)" },
+            { id: "Q90", p: 90, desc: "جریان کم‌آب (کاربرد در حقابه زیست‌محیطی و رقیق‌سازی پساب)" },
+            { id: "Q95", p: 95, desc: "حداقل جریان قابل اتکا (مدیریت خشکسالی و استانداردهای زیست‌محیطی)" }
+          ];
+
+          grid.innerHTML = indices.map(ind => `
+            <div class="kpi-card">
+              <div class="text-xs muted">${ind.id} (${ind.p}%)</div>
+              <div class="text-base font-bold tabular-nums" style="margin-top:4px;">${fmt(interpFdc(ind.p), 2)}</div>
+              <div class="text-xs muted">m³/s</div>
+            </div>
+          `).join("");
+
+          tbody.innerHTML = indices.map(ind => `
+            <tr>
+              <td class="font-bold font-mono">${ind.id}</td>
+              <td class="tabular-nums">${ind.p}%</td>
+              <td class="tabular-nums font-semibold">${fmt(interpFdc(ind.p), 2)}</td>
+              <td class="muted">${ind.desc}</td>
+            </tr>
+          `).join("");
+
+          const W = 900, H = 350;
+          const pad = { top: 24, right: 28, bottom: 52, left: 66 };
+          const cw = W - pad.left - pad.right;
+          const ch = H - pad.top - pad.bottom;
+
+          const xS = p => pad.left + (p / 100) * cw;
+          const useLog = state.fdcLogScale && pts.every(p => p.value > 0);
+          let yS, yTicks;
+          if (useLog) {
+            const minL = Math.floor(Math.log10(Math.min(...pts.map(p => p.value))));
+            const maxL = Math.ceil(Math.log10(Math.max(...pts.map(p => p.value))));
+            yTicks = [];
+            for (let e = minL; e <= maxL; e++) yTicks.push(Math.pow(10, e));
+            yS = v => pad.top + ch - ((Math.log10(v) - minL) / (maxL - minL || 1)) * ch;
+          } else {
+            yTicks = niceTicks(0, Math.max(...pts.map(p => p.value)) * 1.08, 6);
+            const yMin = yTicks[0], yMax = yTicks[yTicks.length - 1];
+            yS = v => pad.top + ch - ((v - yMin) / (yMax - yMin || 1)) * ch;
+          }
+
+          let svg = `<svg id="svg-fdc" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" dir="ltr">`;
+          [0, 10, 25, 50, 75, 90, 95, 100].forEach(p => {
+            const x = xS(p);
+            svg += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + ch}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+            svg += `<text x="${x}" y="${pad.top + ch + 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${p}%</text>`;
+          });
+          yTicks.forEach(v => {
+            const y = yS(v);
+            svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+            svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v >= 1 ? fmt(v, v % 1 === 0 ? 0 : 1) : fmt(v, 2)}</text>`;
+          });
+          svg += `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+          svg += `<line x1="${pad.left}" y1="${pad.top + ch}" x2="${W - pad.right}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-width="1"/>`;
+
+          const areaD = `M ${xS(pts[0].pExc)} ${pad.top + ch} ` + pts.map(p => `L ${xS(p.pExc)} ${yS(p.value)}`).join(" ") + ` L ${xS(pts[pts.length - 1].pExc)} ${pad.top + ch} Z`;
+          const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${xS(p.pExc)} ${yS(p.value)}`).join(" ");
+          svg += `<path d="${areaD}" fill="var(--chart-1)" opacity="0.16"/>`;
+          svg += `<path d="${lineD}" fill="none" stroke="var(--chart-1)" stroke-width="2.4"/>`;
+
+          pts.forEach(p => {
+            const tip = escapeHtml(`<div dir="rtl"><div class="font-bold">رتبه ${p.rank}</div><div>احتمال فراگذشت: <span class="font-mono">${fmt(p.pExc, 1)}%</span></div><div>دبی: <span class="font-mono">${fmt(p.value, 2)} m³/s</span></div></div>`);
+            svg += `<circle cx="${xS(p.pExc)}" cy="${yS(p.value)}" r="3.2" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1" data-tip="${tip}"/>`;
+          });
+          indices.forEach(ind => {
+            const qv = interpFdc(ind.p);
+            const tip = escapeHtml(`<div dir="rtl"><div class="font-bold">${ind.id}</div><div>دبی: <span class="font-mono">${fmt(qv, 2)} m³/s</span></div><div class="muted">${ind.desc}</div></div>`);
+            svg += `<circle cx="${xS(ind.p)}" cy="${yS(qv)}" r="5" fill="var(--chart-3)" stroke="var(--card)" stroke-width="1.5" data-tip="${tip}"/>`;
+          });
+
+          svg += `<text x="${pad.left + cw / 2}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Exceedance Probability (%)</text>`;
+          svg += `<text x="16" y="${pad.top + ch / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.top + ch / 2})" fill="var(--muted-foreground)" font-size="12">Discharge (m³/s)${useLog ? " — Log" : ""}</text>`;
+          svg += `</svg>`;
+          chartWrap.innerHTML = svg;
+          bindHoverTargets(chartWrap);
+        }
+      }
+
+      function buildReportText() {
+        const a = state.analysis;
+        const u = unit();
+        const typeTitle = state.mode === "rain" ? "بارش" : "دبی";
+        const bestDist = (a.freq.valid && a.freq.bestKey) ? a.freq.distributions[a.freq.bestKey] : null;
+        const lines = [];
+        lines.push(`خلاصه نتایج تحلیل آماری و هیدرولوژیکی — ${state.datasetName}`);
+        lines.push(`نوع پارامتر: ${typeTitle} (${u})`);
+        lines.push(`تعداد کل رکوردها: ${a.totalCount} | تعداد داده‌های معتبر در تحلیل: ${a.validAnalysisCount} | مفقود: ${a.missingCount} | پرت (IQR 1.5×): ${a.outlierCount}`);
+        lines.push(`روش مدیریت داده مفقود: ${state.missingStrategy === "linear" ? "درون‌یابی خطی" : state.missingStrategy === "mean" ? "میانگین سری" : "حذف رکورد"} | وضعیت داده‌های پرت: ${state.excludeOutliers ? "حذف از تحلیل" : "حفظ در تحلیل"}`);
+        lines.push("");
+        lines.push("۱. آمار پایه سری زمانی:");
+        lines.push(`- میانگین: ${fmt(a.mean, 2)} ${u} | میانه: ${fmt(a.median, 2)} ${u}`);
+        lines.push(`- انحراف معیار: ${fmt(a.std, 2)} ${u} | ضریب تغییرات (Cv): ${fmt(a.cv, 3)} | ضریب چولگی (Cs): ${fmt(a.cs, 3)}`);
+        lines.push(`- دامنه تغییرات: کمینه ${fmt(a.min, 2)} تا بیشینه ${fmt(a.max, 2)} ${u}`);
+        lines.push("");
+        lines.push("۲. آزمون‌های همگنی و روند (α = 0.05):");
+        if (a.mk.valid) {
+          lines.push(`- آزمون من-کندال: Z = ${fmt(a.mk.Z, 3)}، p-value = ${fmt(a.mk.p, 4)}، شیب سن = ${fmt(a.mk.senSlope, 3)} ${u}/گام → ${a.mk.verdict}.`);
+        }
+        if (a.runT.valid) {
+          lines.push(`- آزمون ران‌تست (حول میانه ${fmt(a.runT.med, 2)}): R = ${a.runT.R}، E(R) = ${fmt(a.runT.E, 2)}، Z = ${fmt(a.runT.Z, 3)}، p-value = ${fmt(a.runT.p, 4)} → ${a.runT.verdict}.`);
+        }
+        lines.push("");
+        lines.push("۳. نتایج تحلیل فراوانی:");
+        if (bestDist) {
+          lines.push(`- توزیع برتر بر اساس کمترین خطای RMSE (${fmt(bestDist.rmse, 2)} و R² = ${fmt(bestDist.r2, 4)}): ${bestDist.label}`);
+          lines.push(`- مقادیر طراحی برآوردی (توزیع ${bestDist.short}):`);
+          lines.push(`  • دوره بازگشت ۲۵ ساله: ${fmt(bestDist.quantiles[25], 2)} ${u}`);
+          lines.push(`  • دوره بازگشت ۵۰ ساله: ${fmt(bestDist.quantiles[50], 2)} ${u}`);
+          lines.push(`  • دوره بازگشت ۱۰۰ ساله: ${fmt(bestDist.quantiles[100], 2)} ${u}`);
+          lines.push(`  • دوره بازگشت ۲۰۰ ساله: ${fmt(bestDist.quantiles[200], 2)} ${u}`);
+        } else {
+          lines.push("- داده کافی برای تحلیل فراوانی موجود نیست.");
+        }
+        if (state.mode === "rain") {
+          const idfData = getSelectedIdfData();
+          if (idfData) {
+            const r50 = idfData.matrix.find(r => r.T === 50);
+            const i60 = r50 ? r50.values.find(v => v.tMin === 60) : null;
+            if (i60) {
+              lines.push("");
+              lines.push(`۴. شاخص منحنی IDF (توزیع ${idfData.dist.short}، توان تبدیل b = ${fmt(idfData.b, 2)}):`);
+              lines.push(`- شدت بارش ۱ ساعته با دوره بازگشت ۵۰ ساله: ${fmt(i60.intensity, 2)} mm/hr`);
+            }
+          }
+        } else if (a.fdcPoints.length >= 2) {
+          const pts = a.fdcPoints;
+          const interp = p => {
+            if (p <= pts[0].pExc) return pts[0].value;
+            if (p >= pts[pts.length - 1].pExc) return pts[pts.length - 1].value;
+            for (let i = 0; i < pts.length - 1; i++) {
+              if (p >= pts[i].pExc && p <= pts[i + 1].pExc) {
+                return pts[i].value + ((p - pts[i].pExc) / (pts[i + 1].pExc - pts[i].pExc || 1)) * (pts[i + 1].value - pts[i].value);
+              }
+            }
+            return NaN;
+          };
+          lines.push("");
+          lines.push("۴. شاخص‌های کلیدی منحنی تداوم جریان (FDC):");
+          lines.push(`- Q10 = ${fmt(interp(10), 2)} m³/s | Q50 = ${fmt(interp(50), 2)} m³/s | Q90 = ${fmt(interp(90), 2)} m³/s | Q95 = ${fmt(interp(95), 2)} m³/s`);
+        }
+        lines.push("");
+        lines.push("تولیدشده توسط سامانه اتوماسیون مهندسی هیدرولوژی و هیدرومتری.");
+        return lines.join("\n");
+      }
+
+      function renderExportTab() {
+        document.getElementById("reportText").value = buildReportText();
+      }
+
+      function renderAll() {
+        runAnalysis();
+        updateHeaderUI();
+        updateTabsUI();
+        renderQcTab();
+        renderTestsTab();
+        renderFreqTab();
+        renderIdfFdcTab();
+        renderExportTab();
+      }
+
+      // ============================================================
+      // 7. Export Helpers (AndroidBridge + Browser Fallback)
+      // ============================================================
+      function downloadBlob(content, filename, mime) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === "function") {
+          try {
+            window.AndroidBridge.saveFile(filename, content, mime);
+            showToast(`در حال ذخیره ${filename} ...`, "success");
+            return;
+          } catch (_) {}
+        }
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`فایل ${filename} دانلود شد.`, "success");
+      }
+
+      function csvEscape(val) {
+        const s = String(val ?? "");
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+
+      function downloadCsv(rows, filename) {
+        const bom = "\uFEFF";
+        const body = rows.map(r => r.map(csvEscape).join(",")).join("\r\n");
+        downloadBlob(bom + body, filename, "text/csv;charset=utf-8;");
+      }
+
+      function exportSvgByKey(key) {
+        let id = "";
+        if (key === "qc") id = "svg-qc";
+        else if (key === "trend") id = "svg-trend";
+        else if (key === "freq") id = "svg-freq";
+        else if (key === "idf_fdc") id = state.mode === "rain" ? "svg-idf" : "svg-fdc";
+
+        const svgEl = document.getElementById(id);
+        if (!svgEl) {
+          showToast("نمودار مورد نظر در دسترس نیست.", "error");
+          return;
+        }
+        const clone = svgEl.cloneNode(true);
+        const cs = getComputedStyle(document.documentElement);
+        const varNames = [
+          "--background", "--card", "--border", "--foreground", "--muted-foreground",
+          "--primary", "--secondary", "--success", "--warning", "--error",
+          "--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"
+        ];
+        let serialized = new XMLSerializer().serializeToString(clone);
+        varNames.forEach(vn => {
+          const val = cs.getPropertyValue(vn).trim();
+          if (val) serialized = serialized.split(`var(${vn})`).join(val);
+        });
+        const bg = cs.getPropertyValue("--card").trim() || "#ffffff";
+        serialized = serialized.replace("<svg ", `<svg style="background:${bg}" `);
+        downloadBlob(`<?xml version="1.0" encoding="UTF-8"?>\n` + serialized, `${id}-${state.mode}.svg`, "image/svg+xml;charset=utf-8");
+      }
+
+      // ============================================================
+      // 8. Import Parser (CSV / Excel Paste)
+      // ============================================================
+      function parseDelimitedData(text) {
+        const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return { error: "هیچ سطری وارد نشده است." };
+
+        const sample = lines.slice(0, Math.min(5, lines.length)).join("\n");
+        const counts = {
+          "\t": (sample.match(/\t/g) || []).length,
+          ";": (sample.match(/;/g) || []).length,
+          ",": (sample.match(/,/g) || []).length
+        };
+        let delim = ",";
+        if (counts["\t"] >= counts[";"] && counts["\t"] >= counts[","] && counts["\t"] > 0) delim = "\t";
+        else if (counts[";"] >= counts[","] && counts[";"] > 0) delim = ";";
+
+        const isMissingToken = s => {
+          const t = String(s ?? "").trim().toLowerCase();
+          return t === "" || t === "na" || t === "n/a" || t === "null" || t === "nan" || t === "-" || t === "-999" || t === "-999.0" || t === "-9999";
+        };
+
+        const parsed = [];
+        lines.forEach((line, idx) => {
+          const parts = line.split(delim).map(p => p.trim().replace(/^"|"$/g, ""));
+          const label = parts.length >= 2 ? (parts[0] || String(idx + 1)) : String(idx + 1);
+          const rawStr = parts.length >= 2 ? parts[1] : parts[0];
+          const normStr = rawStr.replace(/،/g, ".").replace(/,/g, "");
+          const num = Number(normStr);
+          if (idx === 0 && !Number.isFinite(num) && !isMissingToken(rawStr)) return;
+          if (isMissingToken(rawStr)) parsed.push({ label, value: null });
+          else if (Number.isFinite(num)) parsed.push({ label, value: num });
+        });
+
+        const validCount = parsed.filter(p => p.value !== null).length;
+        if (validCount < 3) {
+          return { error: "حداقل ۳ رکورد عددی معتبر برای تحلیل نیاز است. لطفاً فرمت داده‌ها را بررسی کنید." };
+        }
+        return { rows: parsed };
+      }
+
+      // ============================================================
+      // 9. Event Listeners
+      // ============================================================
+      document.getElementById("modeRainBtn").addEventListener("click", () => {
+        if (state.mode !== "rain") { state.mode = "rain"; renderAll(); }
+      });
+      document.getElementById("modeFlowBtn").addEventListener("click", () => {
+        if (state.mode !== "flow") { state.mode = "flow"; renderAll(); }
+      });
+
+      document.getElementById("presetSelect").addEventListener("change", e => {
+        const key = e.target.value;
+        if (PRESETS[key]) {
+          state.datasetId = key;
+          state.datasetName = PRESETS[key].name;
+          state.mode = PRESETS[key].mode;
+          state.rawRows = PRESETS[key].rows.map(([label, value]) => ({ label, value }));
+          renderAll();
+          showToast(`مجموعه داده «${state.datasetName}» بارگذاری شد.`, "info");
+        }
+      });
+
+      document.getElementById("missingStrategy").addEventListener("change", e => {
+        state.missingStrategy = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("excludeOutliers").addEventListener("change", e => {
+        state.excludeOutliers = e.target.checked;
+        renderAll();
+      });
+
+      document.getElementById("qcFilterSelect").addEventListener("change", e => {
+        state.qcFilter = e.target.value;
+        renderQcTab();
+      });
+
+      document.getElementById("idfDistSelect").addEventListener("change", e => {
+        state.idfDist = e.target.value;
+        renderIdfFdcTab();
+        renderExportTab();
+      });
+
+      document.getElementById("idfExponentInput").addEventListener("change", e => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v)) {
+          state.idfExponent = Math.max(0.15, Math.min(0.5, v));
+          e.target.value = state.idfExponent;
+          renderIdfFdcTab();
+          renderExportTab();
+        }
+      });
+
+      document.getElementById("fdcLogScale").addEventListener("change", e => {
+        state.fdcLogScale = e.target.checked;
+        renderIdfFdcTab();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.getAttribute("data-tab");
+          updateTabsUI();
+        });
+      });
+
+      document.getElementById("exportQcCsvBtn").addEventListener("click", () => {
+        const rows = [["ردیف", "برچسب / سال آبی", "مقدار خام", "مقدار نهایی تحلیل", "وضعیت", "توضیحات"]];
+        state.analysis.records.forEach(r => {
+          rows.push([
+            r.idx + 1, r.label,
+            r.rawVal !== null ? fmt(r.rawVal, 3) : "",
+            r.analysisVal !== null ? fmt(r.analysisVal, 3) : "",
+            r.isOutlier ? "پرت" : (r.wasMissing ? "بازسازی‌شده" : "سالم"),
+            r.note
+          ]);
+        });
+        downloadCsv(rows, `hydrology-timeseries-${state.mode}.csv`);
+      });
+
+      document.getElementById("exportFreqCsvBtn").addEventListener("click", () => {
+        const f = state.analysis.freq;
+        if (!f.valid) { showToast("داده‌ای برای خروجی فراوانی موجود نیست.", "error"); return; }
+        const header = ["توزیع آماری", ...RETURN_PERIODS.map(T => `T=${T}`), "RMSE", "R2", "توزیع برتر"];
+        const rows = [header];
+        ["normal", "lognormal", "gumbel", "lp3"].forEach(k => {
+          const d = f.distributions[k];
+          rows.push([
+            d.label,
+            ...RETURN_PERIODS.map(T => d.available ? fmt(d.quantiles[T], 3) : ""),
+            d.available ? fmt(d.rmse, 3) : "",
+            d.available ? fmt(d.r2, 4) : "",
+            k === f.bestKey ? "بله" : "خیر"
+          ]);
+        });
+        downloadCsv(rows, `hydrology-frequency-${state.mode}.csv`);
+      });
+
+      document.getElementById("exportIdfFdcCsvBtn").addEventListener("click", () => {
+        if (state.mode === "rain") {
+          const data = getSelectedIdfData();
+          if (!data) { showToast("داده‌ای برای جدول IDF موجود نیست.", "error"); return; }
+          const rows = [["دوره بازگشت (سال)", "P24h (mm)", ...IDF_DURATIONS.map(t => `${t} min (mm/hr)`)]];
+          data.matrix.forEach(r => rows.push([r.T, fmt(r.P24, 2), ...r.values.map(v => fmt(v.intensity, 2))]));
+          downloadCsv(rows, "hydrology-idf.csv");
+        } else {
+          const rows = [["رتبه", "احتمال فراگذشت (%)", "دبی (m3/s)"]];
+          state.analysis.fdcPoints.forEach(p => rows.push([p.rank, fmt(p.pExc, 2), fmt(p.value, 3)]));
+          downloadCsv(rows, "hydrology-fdc.csv");
+        }
+      });
+
+      document.querySelectorAll("[data-export-svg]").forEach(btn => {
+        btn.addEventListener("click", () => exportSvgByKey(btn.getAttribute("data-export-svg")));
+      });
+
+      document.getElementById("copyReportBtn").addEventListener("click", async () => {
+        const txt = document.getElementById("reportText").value;
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+          try {
+            window.AndroidBridge.copyText(txt);
+            showToast("متن گزارش در حافظه کپی شد.", "success");
+            return;
+          } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast("متن گزارش در حافظه کپی شد.", "success");
+        } catch (_) {
+          const ta = document.getElementById("reportText");
+          ta.select();
+          document.execCommand("copy");
+          showToast("متن گزارش انتخاب و کپی شد.", "success");
+        }
+      });
+
+      const modal = document.getElementById("importModal");
+      function openModal() {
+        document.getElementById("customModeInput").value = state.mode;
+        document.getElementById("importError").classList.add("hidden");
+        modal.classList.remove("hidden");
+      }
+      function closeModal() {
+        modal.classList.add("hidden");
+      }
+      document.getElementById("openImportBtn").addEventListener("click", openModal);
+      document.getElementById("closeImportBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelImportBtn").addEventListener("click", closeModal);
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+      document.getElementById("csvFileInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById("pasteTextarea").value = String(ev.target.result || "");
+          if (!document.getElementById("customNameInput").value.trim()) {
+            document.getElementById("customNameInput").value = file.name.replace(/\.[^.]+$/, "");
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("fillSamplePasteBtn").addEventListener("click", () => {
+        document.getElementById("pasteTextarea").value = [
+          "Year,Rainfall_mm",
+          "1390,38.4", "1391,44.2", "1392,", "1393,51.0", "1394,29.5",
+          "1395,63.8", "1396,42.1", "1397,-999", "1398,74.6", "1399,48.3",
+          "1400,35.7", "1401,56.9", "1402,46.0", "1403,52.4"
+        ].join("\n");
+      });
+
+      document.getElementById("applyImportBtn").addEventListener("click", () => {
+        const text = document.getElementById("pasteTextarea").value;
+        const res = parseDelimitedData(text);
+        const errEl = document.getElementById("importError");
+        if (res.error) {
+          errEl.textContent = res.error;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        state.datasetId = "custom";
+        state.datasetName = document.getElementById("customNameInput").value.trim() || "داده سفارشی کاربر";
+        state.mode = document.getElementById("customModeInput").value;
+        state.rawRows = res.rows;
+        closeModal();
+        renderAll();
+        showToast(`${res.rows.length} رکورد از داده سفارشی با موفقیت بارگذاری شد.`, "success");
+      });
+
+      // Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
