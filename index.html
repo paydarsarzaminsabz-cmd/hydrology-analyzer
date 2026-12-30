@@ -669,7 +669,7 @@
             <button id="modeFlowBtn" type="button" class="mode-btn">دبی (m³/s)</button>
           </div>
           <button id="themeToggleBtn" type="button" class="btn-icon" title="تغییر پوسته روشن/تاریک" aria-label="تغییر پوسته روشن/تاریک"></button>
-          <a id="apkDownloadBtn" href="./hydrology-analyzer-v1.0.apk" download="hydrology-analyzer-v1.0.apk" class="btn">
+          <a id="apkDownloadBtn" href="./hydrology-analyzer-v1.1.apk" download="hydrology-analyzer-v1.1.apk" class="btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -964,11 +964,15 @@
       <section id="panel-export" class="hidden stack-lg">
         <div class="grid-export">
           <div class="card stack-md">
-            <h2>دانلود جداول محاسباتی (CSV / Excel)</h2>
+            <h2>دانلود جداول محاسباتی (Excel فرمول‌دار و CSV)</h2>
             <p class="text-xs muted leading-relaxed">
-              فایل‌ها با کدگذاری UTF-8 همراه با BOM ذخیره می‌شوند تا در Microsoft Excel بدون به‌هم‌ریختگی حروف فارسی باز شوند.
+              خروجی <strong>اکسل فرمول زنده (.xlsx)</strong> شامل ۵ شیت فارسی راست‌به‌چپ با فرمول‌های فعال اکسل است و بدون هیچ خطای امنیتی ماکرو باز می‌شود.
             </p>
             <div class="stack-sm">
+              <button id="exportXlsxBtn" type="button" class="btn btn-primary btn-block">
+                <span>دانلود اکسل کامل چندشیته با فرمول زنده (.xlsx)</span>
+                <span class="font-mono">.xlsx</span>
+              </button>
               <button id="exportQcCsvBtn" type="button" class="btn btn-block">
                 <span>سری زمانی پاک‌سازی‌شده (CSV)</span>
                 <span class="muted font-mono">.csv</span>
@@ -1039,8 +1043,8 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3>ورود داده سفارشی (آپلود CSV یا کپی مستقیم از Excel)</h3>
-          <p class="text-xs muted" style="margin-top:2px;">دو ستون شامل «برچسب/سال آبی» و «مقدار عددی» — جداکننده ویرگول، نقطه‌ویرگول یا تب خودکار تشخیص داده می‌شود.</p>
+          <h3>ورود داده سفارشی (آپلود Excel خام .xlsx، CSV یا Paste مستقیم)</h3>
+          <p class="text-xs muted" style="margin-top:2px;">دو ستون شامل «برچسب/سال آبی» و «مقدار عددی» — خواندن فایل Excel به‌صورت کاملاً آفلاین داخل دستگاه انجام می‌شود.</p>
         </div>
         <button id="closeImportBtn" type="button" class="btn-icon" aria-label="بستن">×</button>
       </div>
@@ -1061,8 +1065,13 @@
         </div>
 
         <div class="stack-sm">
-          <label for="csvFileInput" class="text-xs muted font-medium">انتخاب فایل CSV یا TXT:</label>
-          <input id="csvFileInput" type="file" accept=".csv,.txt,text/csv,text/plain" />
+          <label for="csvFileInput" class="text-xs muted font-medium">انتخاب فایل Excel خام (.xlsx)، CSV یا TXT:</label>
+          <input id="csvFileInput" type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" />
+        </div>
+
+        <div id="xlsxSheetWrap" class="hidden stack-sm">
+          <label for="xlsxSheetSelect" class="text-xs muted font-medium">انتخاب شیت فایل اکسل:</label>
+          <select id="xlsxSheetSelect"></select>
         </div>
 
         <div class="stack-sm">
@@ -2447,8 +2456,905 @@
       }
 
       // ============================================================
-      // 7. Export Helpers (AndroidBridge + Browser Fallback)
+      // 7. Zero-Dependency ZIP & XLSX Engine (100% Offline)
       // ============================================================
+      const CRC32_TABLE = (function () {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          tbl[i] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        }
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      const utf8Enc = new TextEncoder();
+      const utf8Dec = new TextDecoder("utf-8");
+
+      function createZipStore(entries) {
+        // entries: [{ name: string, data: Uint8Array | string }]
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = utf8Enc.encode(entry.name);
+          const dataBytes = entry.data instanceof Uint8Array ? entry.data : utf8Enc.encode(String(entry.data));
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const lfh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lfh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);       // version needed
+          lv.setUint16(6, 0x0800, true);   // UTF-8 filename flag
+          lv.setUint16(8, 0, true);        // STORE
+          lv.setUint16(10, 0, true);       // mod time
+          lv.setUint16(12, 0x5421, true);  // mod date
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lfh.set(nameBytes, 30);
+
+          localParts.push(lfh, dataBytes);
+
+          const cdh = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cdh.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5421, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          cdh.set(nameBytes, 46);
+
+          centralParts.push(cdh);
+          offset += lfh.length + dataBytes.length;
+        }
+
+        let cdSize = 0;
+        for (const p of centralParts) cdSize += p.length;
+
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, cdSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        const total = offset + cdSize + eocd.length;
+        const out = new Uint8Array(total);
+        let pos = 0;
+        for (const p of localParts) { out.set(p, pos); pos += p.length; }
+        for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+        out.set(eocd, pos);
+        return out;
+      }
+
+      // Compact RFC 1951 pure-JS DEFLATE raw inflater fallback (for older Android WebViews)
+      function inflateRawPureJS(src) {
+        let bitPos = 0;
+        const srcLen = src.length;
+        function readBits(n) {
+          let val = 0, shift = 0;
+          while (n > 0) {
+            const byteIdx = bitPos >> 3;
+            if (byteIdx >= srcLen) throw new Error("Unexpected EOF in deflate stream");
+            const bitOff = bitPos & 7;
+            const take = Math.min(n, 8 - bitOff);
+            val |= ((src[byteIdx] >> bitOff) & ((1 << take) - 1)) << shift;
+            bitPos += take;
+            shift += take;
+            n -= take;
+          }
+          return val;
+        }
+        function buildHuff(lengths) {
+          const maxLen = Math.max(...lengths, 1);
+          const blCount = new Int32Array(maxLen + 1);
+          for (const l of lengths) if (l > 0) blCount[l]++;
+          const nextCode = new Int32Array(maxLen + 1);
+          let code = 0;
+          for (let bits = 1; bits <= maxLen; bits++) {
+            code = (code + blCount[bits - 1]) << 1;
+            nextCode[bits] = code;
+          }
+          const table = new Map();
+          for (let sym = 0; sym < lengths.length; sym++) {
+            const l = lengths[sym];
+            if (l > 0) {
+              const c = nextCode[l]++;
+              // Store keyed by (l << 16) | c
+              table.set((l << 16) | c, sym);
+            }
+          }
+          return { table, maxLen };
+        }
+        function decodeSym(huff) {
+          let code = 0;
+          for (let len = 1; len <= huff.maxLen; len++) {
+            code = (code << 1) | readBits(1);
+            const sym = huff.table.get((len << 16) | code);
+            if (sym !== undefined) return sym;
+          }
+          throw new Error("Invalid Huffman code in deflate stream");
+        }
+        const LEN_BASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+        const LEN_EXTRA = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+        const DIST_BASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+        const DIST_EXTRA = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+        const CL_ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+        const fixedLitLens = new Array(288);
+        for (let i = 0; i <= 143; i++) fixedLitLens[i] = 8;
+        for (let i = 144; i <= 255; i++) fixedLitLens[i] = 9;
+        for (let i = 256; i <= 279; i++) fixedLitLens[i] = 7;
+        for (let i = 280; i <= 287; i++) fixedLitLens[i] = 8;
+        const fixedDistLens = new Array(32).fill(5);
+        const FIXED_LIT = buildHuff(fixedLitLens);
+        const FIXED_DIST = buildHuff(fixedDistLens);
+
+        const out = [];
+        let bfinal = 0;
+        do {
+          bfinal = readBits(1);
+          const btype = readBits(2);
+          if (btype === 0) {
+            bitPos = (bitPos + 7) & ~7;
+            const byteIdx = bitPos >> 3;
+            const len = src[byteIdx] | (src[byteIdx + 1] << 8);
+            const start = byteIdx + 4;
+            for (let i = 0; i < len; i++) out.push(src[start + i]);
+            bitPos = (start + len) << 3;
+          } else {
+            let litHuff = FIXED_LIT, distHuff = FIXED_DIST;
+            if (btype === 2) {
+              const hlit = readBits(5) + 257;
+              const hdist = readBits(5) + 1;
+              const hclen = readBits(4) + 4;
+              const clLens = new Array(19).fill(0);
+              for (let i = 0; i < hclen; i++) clLens[CL_ORDER[i]] = readBits(3);
+              const clHuff = buildHuff(clLens);
+              const allLens = [];
+              while (allLens.length < hlit + hdist) {
+                const sym = decodeSym(clHuff);
+                if (sym < 16) {
+                  allLens.push(sym);
+                } else if (sym === 16) {
+                  const rep = readBits(2) + 3;
+                  const prev = allLens[allLens.length - 1] || 0;
+                  for (let r = 0; r < rep; r++) allLens.push(prev);
+                } else if (sym === 17) {
+                  const rep = readBits(3) + 3;
+                  for (let r = 0; r < rep; r++) allLens.push(0);
+                } else {
+                  const rep = readBits(7) + 11;
+                  for (let r = 0; r < rep; r++) allLens.push(0);
+                }
+              }
+              litHuff = buildHuff(allLens.slice(0, hlit));
+              distHuff = buildHuff(allLens.slice(hlit));
+            } else if (btype !== 1) {
+              throw new Error("Invalid deflate block type");
+            }
+            while (true) {
+              const sym = decodeSym(litHuff);
+              if (sym < 256) {
+                out.push(sym);
+              } else if (sym === 256) {
+                break;
+              } else {
+                const li = sym - 257;
+                const length = LEN_BASE[li] + readBits(LEN_EXTRA[li]);
+                const di = decodeSym(distHuff);
+                const dist = DIST_BASE[di] + readBits(DIST_EXTRA[di]);
+                for (let k = 0; k < length; k++) {
+                  out.push(out[out.length - dist]);
+                }
+              }
+            }
+          }
+        } while (!bfinal);
+        return new Uint8Array(out);
+      }
+
+      async function inflateRawBytes(compBytes) {
+        if (typeof DecompressionStream !== "undefined") {
+          try {
+            const ds = new DecompressionStream("deflate-raw");
+            const writer = ds.writable.getWriter();
+            writer.write(compBytes);
+            writer.close();
+            const buf = await new Response(ds.readable).arrayBuffer();
+            return new Uint8Array(buf);
+          } catch (_) {
+            // Fallback to pure JS inflater
+          }
+        }
+        return inflateRawPureJS(compBytes);
+      }
+
+      async function readZipEntries(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        let eocdOffset = -1;
+        const minOff = Math.max(0, bytes.length - 65557);
+        for (let i = bytes.length - 22; i >= minOff; i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+        }
+        if (eocdOffset === -1) throw new Error("فایل ZIP/XLSX معتبر نیست.");
+        const totalEntries = dv.getUint16(eocdOffset + 10, true);
+        const cdOffset = dv.getUint32(eocdOffset + 16, true);
+        const entries = new Map();
+        let pos = cdOffset;
+        for (let i = 0; i < totalEntries; i++) {
+          if (dv.getUint32(pos, true) !== 0x02014b50) throw new Error("ساختار Central Directory نامعتبر است.");
+          const method = dv.getUint16(pos + 10, true);
+          const compSize = dv.getUint32(pos + 20, true);
+          const nameLen = dv.getUint16(pos + 28, true);
+          const extraLen = dv.getUint16(pos + 30, true);
+          const commentLen = dv.getUint16(pos + 32, true);
+          const localOff = dv.getUint32(pos + 42, true);
+          const name = utf8Dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+          pos += 46 + nameLen + extraLen + commentLen;
+
+          const lNameLen = dv.getUint16(localOff + 26, true);
+          const lExtraLen = dv.getUint16(localOff + 28, true);
+          const dataStart = localOff + 30 + lNameLen + lExtraLen;
+          const rawData = bytes.subarray(dataStart, dataStart + compSize);
+          entries.set(name.replace(/\\/g, "/"), { method, rawData });
+        }
+        return {
+          has: name => entries.has(name),
+          async getText(name) {
+            const e = entries.get(name);
+            if (!e) return null;
+            if (e.method === 0) return utf8Dec.decode(e.rawData);
+            if (e.method === 8) return utf8Dec.decode(await inflateRawBytes(e.rawData));
+            throw new Error(`روش فشرده‌سازی ZIP پشتیبانی نمی‌شود: ${e.method}`);
+          }
+        };
+      }
+
+      function colLettersToIndex(letters) {
+        let idx = 0;
+        for (let i = 0; i < letters.length; i++) {
+          idx = idx * 26 + (letters.charCodeAt(i) - 64);
+        }
+        return idx - 1;
+      }
+
+      function colIndexToLetters(idx) {
+        let s = "", n = idx + 1;
+        while (n > 0) {
+          const rem = (n - 1) % 26;
+          s = String.fromCharCode(65 + rem) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      function parseXmlText(xmlStr) {
+        if (typeof DOMParser !== "undefined") {
+          return new DOMParser().parseFromString(xmlStr, "application/xml");
+        }
+        throw new Error("مرورگر از DOMParser پشتیبانی نمی‌کند.");
+      }
+
+      function xmlEscape(str) {
+        return String(str ?? "")
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      async function parseXlsxBuffer(arrayBuffer) {
+        const zip = await readZipEntries(arrayBuffer);
+
+        // Shared strings
+        const sharedStrings = [];
+        const ssXml = await zip.getText("xl/sharedStrings.xml");
+        if (ssXml) {
+          const doc = parseXmlText(ssXml);
+          const siList = doc.getElementsByTagName("si");
+          for (let i = 0; i < siList.length; i++) {
+            const tNodes = siList[i].getElementsByTagName("t");
+            let text = "";
+            for (let j = 0; j < tNodes.length; j++) text += tNodes[j].textContent || "";
+            sharedStrings.push(text);
+          }
+        }
+
+        // Workbook rels
+        const relsMap = new Map();
+        const relsXml = await zip.getText("xl/_rels/workbook.xml.rels");
+        if (relsXml) {
+          const doc = parseXmlText(relsXml);
+          const rels = doc.getElementsByTagName("Relationship");
+          for (let i = 0; i < rels.length; i++) {
+            const id = rels[i].getAttribute("Id");
+            let target = rels[i].getAttribute("Target") || "";
+            target = target.replace(/^\/+/, "");
+            if (!target.startsWith("xl/")) target = "xl/" + target;
+            relsMap.set(id, target);
+          }
+        }
+
+        // Sheets metadata
+        const sheets = [];
+        const wbXml = await zip.getText("xl/workbook.xml");
+        if (wbXml) {
+          const doc = parseXmlText(wbXml);
+          const sNodes = doc.getElementsByTagName("sheet");
+          for (let i = 0; i < sNodes.length; i++) {
+            const name = sNodes[i].getAttribute("name") || `Sheet${i + 1}`;
+            const rid = sNodes[i].getAttribute("r:id") || sNodes[i].getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+            const path = relsMap.get(rid) || `xl/worksheets/sheet${i + 1}.xml`;
+            sheets.push({ name, path });
+          }
+        }
+        if (!sheets.length) {
+          sheets.push({ name: "Sheet1", path: "xl/worksheets/sheet1.xml" });
+        }
+
+        // Parse each sheet to 2D array
+        const parsedSheets = [];
+        for (const s of sheets) {
+          const shXml = await zip.getText(s.path);
+          if (!shXml) continue;
+          const doc = parseXmlText(shXml);
+          const rowNodes = doc.getElementsByTagName("row");
+          const rows = [];
+          for (let r = 0; r < rowNodes.length; r++) {
+            const cells = rowNodes[r].getElementsByTagName("c");
+            const rowArr = [];
+            for (let c = 0; c < cells.length; c++) {
+              const cell = cells[c];
+              const ref = cell.getAttribute("r") || "";
+              const m = ref.match(/^([A-Z]+)(\d+)$/i);
+              const colIdx = m ? colLettersToIndex(m[1].toUpperCase()) : c;
+              const type = cell.getAttribute("t") || "";
+              let val = "";
+              if (type === "s") {
+                const vNode = cell.getElementsByTagName("v")[0];
+                const idx = vNode ? parseInt(vNode.textContent || "", 10) : NaN;
+                val = Number.isFinite(idx) && sharedStrings[idx] !== undefined ? sharedStrings[idx] : "";
+              } else if (type === "inlineStr") {
+                const tNodes = cell.getElementsByTagName("t");
+                for (let j = 0; j < tNodes.length; j++) val += tNodes[j].textContent || "";
+              } else {
+                const vNode = cell.getElementsByTagName("v")[0];
+                val = vNode ? (vNode.textContent || "") : "";
+              }
+              rowArr[colIdx] = val;
+            }
+            if (rowArr.length > 0) rows.push(rowArr);
+          }
+          parsedSheets.push({ name: s.name, rows });
+        }
+        if (!parsedSheets.length) throw new Error("هیچ شیت معتبری در فایل اکسل یافت نشد.");
+        return parsedSheets;
+      }
+
+      function rowsToTsv(rows) {
+        return rows.map(r => {
+          const a = r[0] !== undefined ? String(r[0]).replace(/[\t\r\n]+/g, " ").trim() : "";
+          const b = r[1] !== undefined ? String(r[1]).replace(/[\t\r\n]+/g, " ").trim() : "";
+          if (r.length <= 1) return a;
+          return `${a}\t${b}`;
+        }).filter(line => line.trim() !== "").join("\n");
+      }
+
+      // Live-formula XLSX Builder (5 RTL Persian Sheets)
+      class XlsxSheetBuilder {
+        constructor(name, colWidths = []) {
+          this.name = name;
+          this.colWidths = colWidths;
+          this.rows = new Map();
+        }
+        _cell(row, col, cellObj) {
+          if (!this.rows.has(row)) this.rows.set(row, new Map());
+          this.rows.get(row).set(col, cellObj);
+        }
+        setText(row, col, value, style = 0) {
+          this._cell(row, col, { type: "str", value: String(value ?? ""), style });
+        }
+        setNum(row, col, value, style = 0) {
+          if (value === null || value === undefined || !Number.isFinite(value)) {
+            this._cell(row, col, { type: "empty", style });
+          } else {
+            this._cell(row, col, { type: "num", value: Number(value), style });
+          }
+        }
+        setFormula(row, col, formula, cachedValue, style = 0) {
+          const clean = String(formula).replace(/^=/, "");
+          this._cell(row, col, { type: "formula", formula: clean, cached: cachedValue, style });
+        }
+        toXml() {
+          const colsXml = this.colWidths.length
+            ? `<cols>` + this.colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("") + `</cols>`
+            : "";
+          const rowNums = [...this.rows.keys()].sort((a, b) => a - b);
+          const rowsXml = rowNums.map(r => {
+            const cmap = this.rows.get(r);
+            const colNums = [...cmap.keys()].sort((a, b) => a - b);
+            const cellsXml = colNums.map(c => {
+              const ref = colIndexToLetters(c) + r;
+              const obj = cmap.get(c);
+              const sAttr = obj.style ? ` s="${obj.style}"` : "";
+              if (obj.type === "empty") return `<c r="${ref}"${sAttr}/>`;
+              if (obj.type === "num") return `<c r="${ref}"${sAttr}><v>${obj.value}</v></c>`;
+              if (obj.type === "str") return `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${xmlEscape(obj.value)}</t></is></c>`;
+              if (obj.type === "formula") {
+                const fXml = `<f>${xmlEscape(obj.formula)}</f>`;
+                if (typeof obj.cached === "number" && Number.isFinite(obj.cached)) {
+                  return `<c r="${ref}"${sAttr}>${fXml}<v>${obj.cached}</v></c>`;
+                }
+                if (typeof obj.cached === "string") {
+                  return `<c r="${ref}" t="str"${sAttr}>${fXml}<v>${xmlEscape(obj.cached)}</v></c>`;
+                }
+                return `<c r="${ref}"${sAttr}>${fXml}</c>`;
+              }
+              return `<c r="${ref}"${sAttr}/>`;
+            }).join("");
+            return `<row r="${r}">${cellsXml}</row>`;
+          }).join("");
+          return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+            `<sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>` +
+            `<sheetFormatPr defaultRowHeight="20"/>` +
+            colsXml +
+            `<sheetData>${rowsXml}</sheetData>` +
+            `</worksheet>`;
+        }
+      }
+
+      function buildXlsxStylesXml() {
+        // Style indices:
+        // 0: default, 1: header teal bold white, 2: subheader #EBF1F5 bold,
+        // 3: num 0.00, 4: num 0.000, 5: num 0.0000, 6: percent 0.0%,
+        // 7: highlight row best-fit (#D1FAE5 bold 0.00), 8: wrapped text
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="4">
+    <numFmt numFmtId="164" formatCode="0.00"/>
+    <numFmt numFmtId="165" formatCode="0.000"/>
+    <numFmt numFmtId="166" formatCode="0.0000"/>
+    <numFmt numFmtId="167" formatCode="0.0%"/>
+  </numFmts>
+  <fonts count="4">
+    <font><sz val="11"/><name val="Tahoma"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font>
+    <font><b/><sz val="11"/><color rgb="FF14222C"/><name val="Tahoma"/></font>
+    <font><b/><sz val="11"/><color rgb="FF065F46"/><name val="Tahoma"/></font>
+  </fonts>
+  <fills count="5">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEBF1F5"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFD1FAE5"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD5DFE6"/></left>
+      <right style="thin"><color rgb="FFD5DFE6"/></right>
+      <top style="thin"><color rgb="FFD5DFE6"/></top>
+      <bottom style="thin"><color rgb="FFD5DFE6"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="9">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="167" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="164" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top" wrapText="1"/></xf>
+  </cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+      }
+
+      function buildLiveFormulaXlsx() {
+        const a = state.analysis;
+        const u = unit();
+        const recs = a.records;
+        const n = recs.length;
+        const endRow = Math.max(2, n + 1);
+
+        // ---- Sheet 1: Data_QC ----
+        const s1 = new XlsxSheetBuilder("Data_QC", [8, 16, 15, 18, 14, 18, 14, 24, 16]);
+        ["ردیف", "سال آبی / برچسب", `مقدار خام (${u})`, "مقدار بازسازی‌شده", "وضعیت (IQR)", "مقدار نهایی تحلیل", "Log10(X)", "شاخص کنترل کیفیت", "مقدار زنده"]
+          .forEach((h, i) => s1.setText(1, i, h, 1));
+
+        for (let i = 0; i < n; i++) {
+          const r = recs[i];
+          const row = i + 2;
+          s1.setNum(row, 0, i + 1, 0);
+          s1.setText(row, 1, r.label, 0);
+          if (r.rawVal !== null) s1.setNum(row, 2, r.rawVal, 3);
+          else s1.setText(row, 2, "", 3);
+
+          // Live imputation formula
+          let dFormula = `IF(ISNUMBER(C${row}),C${row},"")`;
+          if (state.missingStrategy === "mean") {
+            dFormula = `IF(ISNUMBER(C${row}),C${row},AVERAGE($C$2:$C$${endRow}))`;
+          } else if (state.missingStrategy === "linear") {
+            if (r.rawVal === null) {
+              let pIdx = -1, qIdx = -1;
+              for (let k = i - 1; k >= 0; k--) { if (recs[k].rawVal !== null) { pIdx = k; break; } }
+              for (let k = i + 1; k < n; k++) { if (recs[k].rawVal !== null) { qIdx = k; break; } }
+              if (pIdx !== -1 && qIdx !== -1) {
+                const pr = pIdx + 2, qr = qIdx + 2;
+                dFormula = `IF(ISNUMBER(C${row}),C${row},C${pr}+(C${qr}-C${pr})*(${row}-${pr})/(${qr}-${pr}))`;
+              } else if (pIdx !== -1) {
+                dFormula = `IF(ISNUMBER(C${row}),C${row},C${pIdx + 2})`;
+              } else if (qIdx !== -1) {
+                dFormula = `IF(ISNUMBER(C${row}),C${row},C${qIdx + 2})`;
+              }
+            } else {
+              dFormula = `IF(ISNUMBER(C${row}),C${row},"")`;
+            }
+          }
+          s1.setFormula(row, 3, dFormula, r.imputedVal !== null ? r.imputedVal : "", 3);
+
+          const statusCached = r.imputedVal === null ? "مفقود" : (r.isOutlier ? "پرت" : "سالم");
+          s1.setFormula(row, 4, `IF(NOT(ISNUMBER(D${row})),"مفقود",IF(OR(D${row}<$I$5,D${row}>$I$6),"پرت","سالم"))`, statusCached, 0);
+
+          const fFormula = state.excludeOutliers
+            ? `IF(E${row}="پرت","",IF(ISNUMBER(D${row}),D${row},""))`
+            : `IF(ISNUMBER(D${row}),D${row},"")`;
+          s1.setFormula(row, 5, fFormula, r.analysisVal !== null ? r.analysisVal : "", 3);
+
+          const logCached = (r.analysisVal !== null && r.analysisVal > 0) ? Math.log10(r.analysisVal) : "";
+          s1.setFormula(row, 6, `IF(AND(ISNUMBER(F${row}),F${row}>0),LOG10(F${row}),"")`, logCached, 5);
+        }
+
+        const summaryDefs = [
+          [2, "چارک اول (Q1)", `QUARTILE(D2:D${endRow},1)`, a.q1, 3],
+          [3, "چارک سوم (Q3)", `QUARTILE(D2:D${endRow},3)`, a.q3, 3],
+          [4, "دامنه میان‌چارکی (IQR)", "I3-I2", a.iqr, 3],
+          [5, "حد پایین پرت (IQR)", "I2-1.5*I4", a.lowFence, 3],
+          [6, "حد بالای پرت (IQR)", "I3+1.5*I4", a.highFence, 3],
+          [7, "تعداد معتبر در تحلیل", `COUNT(F2:F${endRow})`, a.validAnalysisCount, 0],
+          [8, "میانگین (X̄)", `AVERAGE(F2:F${endRow})`, a.mean, 3],
+          [9, "انحراف معیار (S)", `STDEV(F2:F${endRow})`, a.std, 3],
+          [10, "ضریب تغییرات (Cv)", `IFERROR(I9/ABS(I8),"")`, a.cv, 4],
+          [11, "ضریب چولگی (Cs)", `IFERROR(SKEW(F2:F${endRow}),"")`, a.cs, 4],
+          [12, "میانه (Median)", `MEDIAN(F2:F${endRow})`, a.median, 3],
+          [13, "کمینه (Min)", `MIN(F2:F${endRow})`, a.min, 3],
+          [14, "بیشینه (Max)", `MAX(F2:F${endRow})`, a.max, 3],
+          [15, "میانگین لگاریتمی (Ȳ)", `IFERROR(AVERAGE(G2:G${endRow}),"")`, a.freq.hasLog ? a.freq.my : "", 5],
+          [16, "انحراف معیار لگاریتمی (Sy)", `IFERROR(STDEV(G2:G${endRow}),"")`, a.freq.hasLog ? a.freq.sy : "", 5],
+          [17, "چولگی لگاریتمی (Gy)", `IFERROR(SKEW(G2:G${endRow}),"")`, a.freq.hasLog ? a.freq.gy : "", 5]
+        ];
+        summaryDefs.forEach(([row, label, f, cached, st]) => {
+          s1.setText(row, 7, label, 2);
+          s1.setFormula(row, 8, f, Number.isFinite(cached) ? cached : "", st);
+        });
+
+        // ---- Sheet 2: Stats_Tests ----
+        const s2 = new XlsxSheetBuilder("Stats_Tests", [30, 22, 26]);
+        s2.setText(1, 0, "آمار پایه و آزمون‌های همگنی و روند", 1);
+        s2.setText(1, 1, "مقدار", 1);
+        s2.setText(1, 2, "واحد / توضیح", 1);
+
+        const baseRows = [
+          [2, "تعداد داده‌های معتبر", "Data_QC!I7", a.validAnalysisCount, "رکورد", 0],
+          [3, "میانگین (X̄)", "Data_QC!I8", a.mean, u, 3],
+          [4, "انحراف معیار (S)", "Data_QC!I9", a.std, u, 3],
+          [5, "میانه (Median)", "Data_QC!I12", a.median, u, 3],
+          [6, "ضریب تغییرات (Cv)", "Data_QC!I10", a.cv, "بدون بعد", 4],
+          [7, "ضریب چولگی (Cs)", "Data_QC!I11", a.cs, "بدون بعد", 4],
+          [8, "کمینه (Min)", `MIN(Data_QC!F2:F${endRow})`, a.min, u, 3],
+          [9, "بیشینه (Max)", `MAX(Data_QC!F2:F${endRow})`, a.max, u, 3],
+          [10, "شیب خط روند خطی (SLOPE)", `IFERROR(SLOPE(Data_QC!F2:F${endRow},Data_QC!A2:A${endRow}),0)`, a.linReg.slope, `${u}/گام`, 4]
+        ];
+        baseRows.forEach(([r, lbl, f, c, unt, st]) => {
+          s2.setText(r, 0, lbl, 2);
+          s2.setFormula(r, 1, f, Number.isFinite(c) ? c : "", st);
+          s2.setText(r, 2, unt, 0);
+        });
+
+        s2.setText(12, 0, "آزمون من-کندال (Mann-Kendall)", 1);
+        s2.setText(12, 1, "مقدار", 1);
+        s2.setText(12, 2, "تفسیر (α = 0.05)", 1);
+        s2.setText(13, 0, "آماره S", 2); s2.setNum(13, 1, a.mk.valid ? a.mk.S : null, 0); s2.setText(13, 2, "جمع علامت‌های زوجی", 0);
+        s2.setText(14, 0, "واریانس Var(S)", 2); s2.setNum(14, 1, a.mk.valid ? a.mk.varS : null, 3); s2.setText(14, 2, "با تصحیح گره‌ها", 0);
+        s2.setText(15, 0, "تعداد داده‌ها (n)", 2); s2.setFormula(15, 1, "Data_QC!I7", a.mk.valid ? a.mk.n : a.validAnalysisCount, 0); s2.setText(15, 2, "سال / گام", 0);
+        s2.setText(16, 0, "آماره Z", 2); s2.setNum(16, 1, a.mk.valid ? a.mk.Z : null, 4); s2.setText(16, 2, "تصحیح پیوستگی", 0);
+        s2.setText(17, 0, "مقدار p-value (دو‌طرفه)", 2); s2.setNum(17, 1, a.mk.valid ? a.mk.p : null, 5); s2.setText(17, 2, "سطح معناداری ۰.۰۵", 0);
+        s2.setText(18, 0, "شیب سن (Sen's Slope)", 2); s2.setNum(18, 1, a.mk.valid ? a.mk.senSlope : null, 4); s2.setText(18, 2, `${u}/گام`, 0);
+        s2.setText(19, 0, "نتیجه نهایی آزمون من-کندال", 2);
+        s2.setFormula(19, 1, `IF(B17<0.05,IF(B16>0,"روند افزایشی معنادار","روند کاهشی معنادار"),"فاقد روند معنادار")`, a.mk.valid ? a.mk.verdict : "نامعتبر", 7);
+        s2.setText(19, 2, "فرمول زنده شرطی", 0);
+
+        s2.setText(21, 0, "آزمون ران‌تست (حول میانه)", 1);
+        s2.setText(21, 1, "مقدار", 1);
+        s2.setText(21, 2, "تفسیر (α = 0.05)", 1);
+        s2.setText(22, 0, "میانه سری", 2); s2.setFormula(22, 1, "Data_QC!I12", a.runT.valid ? a.runT.med : a.median, 3); s2.setText(22, 2, u, 0);
+        s2.setText(24, 0, "تعداد بالاتر از میانه (n1)", 2); s2.setNum(24, 1, a.runT.valid ? a.runT.n1 : null, 0); s2.setText(24, 2, "مشاهدات > میانه", 0);
+        s2.setText(25, 0, "تعداد پایین‌تر از میانه (n2)", 2); s2.setNum(25, 1, a.runT.valid ? a.runT.n2 : null, 0); s2.setText(25, 2, "مشاهدات < میانه", 0);
+        s2.setText(26, 0, "تعداد ران مشاهده‌شده (R)", 2); s2.setNum(26, 1, a.runT.valid ? a.runT.R : null, 0); s2.setText(26, 2, "تغییر علامت + 1", 0);
+        s2.setText(27, 0, "امید ریاضی E(R)", 2); s2.setFormula(27, 1, `IFERROR((2*B24*B25)/(B24+B25)+1,"")`, a.runT.valid ? a.runT.E : "", 3); s2.setText(27, 2, "فرمول زنده", 0);
+        s2.setText(28, 0, "واریانس Var(R)", 2); s2.setFormula(28, 1, `IFERROR((2*B24*B25*(2*B24*B25-(B24+B25)))/(((B24+B25)^2)*(B24+B25-1)),"")`, a.runT.valid ? a.runT.Var : "", 4); s2.setText(28, 2, "فرمول زنده", 0);
+        s2.setText(29, 0, "آماره Z", 2); s2.setFormula(29, 1, `IFERROR((B26-B27)/SQRT(B28),0)`, a.runT.valid ? a.runT.Z : "", 4); s2.setText(29, 2, "فرمول زنده", 0);
+        s2.setText(30, 0, "مقدار p-value (دو‌طرفه)", 2); s2.setNum(30, 1, a.runT.valid ? a.runT.p : null, 5); s2.setText(30, 2, "سطح معناداری ۰.۰۵", 0);
+        s2.setText(31, 0, "نتیجه نهایی آزمون همگنی", 2);
+        s2.setFormula(31, 1, `IF(B30>=0.05,"همگن و تصادفی","ناهمگن")`, a.runT.valid ? a.runT.verdict : "نامعتبر", 7);
+        s2.setText(31, 2, "فرمول زنده شرطی", 0);
+
+        // ---- Sheet 3: Frequency ----
+        const s3 = new XlsxSheetBuilder("Frequency", [26, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]);
+        s3.setText(1, 0, `تحلیل فراوانی با فرمول‌های زنده اکسل (${u})`, 1);
+        s3.setText(2, 0, "پارامتر آماری", 2); s3.setText(2, 1, "مقدار زنده", 2);
+        s3.setText(3, 0, "میانگین (X̄)", 2); s3.setFormula(3, 1, "Data_QC!I8", a.mean, 4);
+        s3.setText(4, 0, "انحراف معیار (S)", 2); s3.setFormula(4, 1, "Data_QC!I9", a.std, 4);
+        s3.setText(5, 0, "میانگین لگاریتمی (Ȳ)", 2); s3.setFormula(5, 1, "Data_QC!I15", a.freq.hasLog ? a.freq.my : "", 5);
+        s3.setText(6, 0, "انحراف معیار لگاریتمی (Sy)", 2); s3.setFormula(6, 1, "Data_QC!I16", a.freq.hasLog ? a.freq.sy : "", 5);
+        s3.setText(7, 0, "چولگی لگاریتمی (Gy)", 2); s3.setFormula(7, 1, "Data_QC!I17", a.freq.hasLog ? a.freq.gy : "", 5);
+
+        s3.setText(9, 0, "توزیع / دوره بازگشت (سال)", 1);
+        s3.setText(10, 0, "دوره بازگشت T (سال)", 2);
+        s3.setText(11, 0, "احتمال عدم فراگذشت (p)", 2);
+        s3.setText(12, 0, "ضریب استاندارد نرمال (z_p)", 2);
+
+        RETURN_PERIODS.forEach((T, idx) => {
+          const col = idx + 1;
+          const cl = colIndexToLetters(col);
+          const pNon = 1 - 1 / T;
+          const zVal = normInv(pNon);
+          s3.setText(9, col, `T=${T}`, 1);
+          s3.setNum(10, col, T, 0);
+          s3.setFormula(11, col, `1-1/${cl}10`, pNon, 5);
+          s3.setFormula(12, col, `NORMSINV(${cl}11)`, zVal, 5);
+        });
+        s3.setText(9, 9, "RMSE", 1);
+        s3.setText(9, 10, "R²", 1);
+
+        const distList = [
+          [13, "normal", "نرمال (Normal)", cl => `$B$3+${cl}$12*$B$4`],
+          [14, "lognormal", "لوگ-نرمال (2P)", cl => `IFERROR(POWER(10,$B$5+${cl}$12*$B$6),"")`],
+          [15, "gumbel", "گامبل (EV1)", cl => `$B$3+(SQRT(6)/PI())*(-LN(-LN(${cl}$11))-0.5772156649)*$B$4`],
+          [16, "lp3", "لوگ-پیرسون ۳ (LP3)", cl => `IFERROR(POWER(10,$B$5+IF(ABS($B$7)<0.0001,${cl}$12,(2/$B$7)*(POWER((${cl}$12-$B$7/6)*($B$7/6)+1,3)-1))*$B$6),"")`]
+        ];
+        const distRowMap = {};
+        distList.forEach(([row, key, label, fMaker]) => {
+          distRowMap[key] = row;
+          const d = a.freq.valid ? a.freq.distributions[key] : null;
+          const isBest = a.freq.valid && a.freq.bestKey === key;
+          const cellStyle = isBest ? 7 : 3;
+          s3.setText(row, 0, label + (isBest ? " ★ برتر" : ""), isBest ? 7 : 2);
+          RETURN_PERIODS.forEach((T, idx) => {
+            const col = idx + 1;
+            const cl = colIndexToLetters(col);
+            const cached = (d && d.available && Number.isFinite(d.quantiles[T])) ? d.quantiles[T] : "";
+            s3.setFormula(row, col, fMaker(cl), cached, cellStyle);
+          });
+          s3.setNum(row, 9, (d && d.available) ? d.rmse : null, 3);
+          s3.setNum(row, 10, (d && d.available) ? d.r2 : null, 5);
+        });
+
+        const bestDist = (a.freq.valid && a.freq.bestKey) ? a.freq.distributions[a.freq.bestKey] : null;
+        s3.setText(18, 0, "توزیع برتر (کمترین RMSE)", 2);
+        s3.setFormula(18, 1, `IFERROR(INDEX(A13:A16,MATCH(MIN(J13:J16),J13:J16,0)),"")`, bestDist ? `${bestDist.label} ★ برتر` : "", 7);
+
+        // ---- Sheet 4: IDF_FDC ----
+        let s4;
+        if (state.mode === "rain") {
+          s4 = new XlsxSheetBuilder("IDF_FDC", [20, 14, 12, 12, 12, 12, 12, 12, 12, 12]);
+          const idfData = getSelectedIdfData();
+          const chosenKey = idfData ? idfData.dist.key : (a.freq.bestKey || "gumbel");
+          const freqRow = distRowMap[chosenKey] || 15;
+          const tToCol = { 2: "B", 5: "C", 10: "D", 20: "E", 25: "F", 50: "G", 100: "H", 200: "I" };
+
+          s4.setText(1, 0, `منحنی شدت-مدت-فراوانی (IDF) — شدت بارش (mm/hr) — مبنا: ${DIST_META[chosenKey].label}`, 1);
+          s4.setText(2, 0, "توان تبدیل کوتاه‌مدت (b)", 2);
+          s4.setNum(2, 1, state.idfExponent, 3);
+          s4.setText(2, 2, "قابل ویرایش — تمام جدول خودکار آپدیت می‌شود", 0);
+
+          s4.setText(4, 0, "دوره بازگشت (سال)", 1);
+          s4.setText(4, 1, "P24h (mm)", 1);
+          IDF_DURATIONS.forEach((d, idx) => s4.setNum(4, idx + 2, d, 1));
+
+          IDF_RETURN_PERIODS.forEach((T, rIdx) => {
+            const row = 5 + rIdx;
+            const p24Cached = (idfData && idfData.matrix[rIdx]) ? idfData.matrix[rIdx].P24 : "";
+            s4.setNum(row, 0, T, 0);
+            s4.setFormula(row, 1, `Frequency!${tToCol[T]}${freqRow}`, p24Cached, 3);
+            IDF_DURATIONS.forEach((tMin, cIdx) => {
+              const col = cIdx + 2;
+              const cl = colIndexToLetters(col);
+              const cachedI = (idfData && idfData.matrix[rIdx]) ? idfData.matrix[rIdx].values[cIdx].intensity : "";
+              s4.setFormula(row, col, `IFERROR(($B${row}*POWER(${cl}$4/1440,$B$2))/(${cl}$4/60),"")`, cachedI, 3);
+            });
+          });
+        } else {
+          s4 = new XlsxSheetBuilder("IDF_FDC", [14, 18, 16, 40]);
+          const fdcPts = a.fdcPoints;
+          s4.setText(1, 0, "منحنی تداوم جریان (FDC) و شاخص‌های کلیدی", 1);
+          s4.setText(3, 0, "شاخص", 1); s4.setText(3, 1, "احتمال فراگذشت", 1); s4.setText(3, 2, "دبی زنده (m³/s)", 1); s4.setText(3, 3, "کاربرد مهندسی", 1);
+          const idxDefs = [
+            [4, "Q10", 0.10, 0.90, "جریان‌های پرآب / طغیان‌های فصلی"],
+            [5, "Q25", 0.25, 0.75, "دبی فصل پرآب"],
+            [6, "Q50", 0.50, 0.50, "دبی میانه (رژیم عادی رودخانه)"],
+            [7, "Q75", 0.75, 0.25, "شاخص جریان پایه متوسط"],
+            [8, "Q90", 0.90, 0.10, "جریان کم‌آب / حقابه زیست‌محیطی"],
+            [9, "Q95", 0.95, 0.05, "حداقل جریان قابل اتکا"]
+          ];
+          const sortedAsc = [...a.vals].sort((x, y) => x - y);
+          idxDefs.forEach(([row, name, pe, q, desc]) => {
+            s4.setText(row, 0, name, 2);
+            s4.setNum(row, 1, pe, 6);
+            s4.setFormula(row, 2, `IFERROR(PERCENTILE(Data_QC!$F$2:$F$${endRow},${q}),"")`, sortedAsc.length ? quantileLinear(sortedAsc, q) : "", 3);
+            s4.setText(row, 3, desc, 0);
+          });
+
+          const fdcStart = 12;
+          const fdcEnd = fdcStart + Math.max(0, fdcPts.length - 1);
+          s4.setText(11, 0, "رتبه (m)", 1);
+          s4.setText(11, 1, "احتمال فراگذشت (وایبول)", 1);
+          s4.setText(11, 2, "دبی (m³/s)", 1);
+          fdcPts.forEach((pt, i) => {
+            const row = fdcStart + i;
+            s4.setNum(row, 0, pt.rank, 0);
+            s4.setFormula(row, 1, `IFERROR(A${row}/(COUNT($C$${fdcStart}:$C$${fdcEnd})+1),"")`, pt.pExc / 100, 6);
+            s4.setNum(row, 2, pt.value, 3);
+          });
+        }
+
+        // ---- Sheet 5: Report_Summary ----
+        const s5 = new XlsxSheetBuilder("Report_Summary", [32, 24, 34]);
+        s5.setText(1, 0, "خلاصه مدیریتی و فنی پروژه", 1);
+        s5.setText(1, 1, "مقدار", 1);
+        s5.setText(1, 2, "منبع / یادداشت", 1);
+
+        const bestRow = bestDist ? (distRowMap[bestDist.key] || 15) : 15;
+        const rptRows = [
+          [2, "نام ایستگاه / مجموعه داده", null, state.datasetName, "ورودی کاربر", 0],
+          [3, "نوع پارامتر", null, state.mode === "rain" ? "بارش (mm)" : "دبی (m³/s)", "تنظیمات تحلیل", 0],
+          [4, "تعداد داده‌های معتبر", "Data_QC!I7", a.validAnalysisCount, "فرمول زنده", 0],
+          [5, "میانگین", "Data_QC!I8", a.mean, u, 3],
+          [6, "انحراف معیار", "Data_QC!I9", a.std, u, 3],
+          [7, "نتیجه آزمون روند (من-کندال)", "Stats_Tests!B19", a.mk.valid ? a.mk.verdict : "نامعتبر", "α = 0.05", 0],
+          [8, "نتیجه آزمون همگنی (ران‌تست)", "Stats_Tests!B31", a.runT.valid ? a.runT.verdict : "نامعتبر", "α = 0.05", 0],
+          [9, "توزیع برتر تحلیل فراوانی", "Frequency!B18", bestDist ? `${bestDist.label} ★ برتر` : "", "کمترین RMSE", 7],
+          [10, "مقدار طراحی دوره بازگشت ۲۵ ساله", `Frequency!F${bestRow}`, bestDist ? bestDist.quantiles[25] : "", u, 7],
+          [11, "مقدار طراحی دوره بازگشت ۵۰ ساله", `Frequency!G${bestRow}`, bestDist ? bestDist.quantiles[50] : "", u, 7],
+          [12, "مقدار طراحی دوره بازگشت ۱۰۰ ساله", `Frequency!H${bestRow}`, bestDist ? bestDist.quantiles[100] : "", u, 7],
+          [13, "مقدار طراحی دوره بازگشت ۲۰۰ ساله", `Frequency!I${bestRow}`, bestDist ? bestDist.quantiles[200] : "", u, 7]
+        ];
+        rptRows.forEach(([r, lbl, f, c, note, st]) => {
+          s5.setText(r, 0, lbl, 2);
+          if (f) s5.setFormula(r, 1, f, c, st);
+          else s5.setText(r, 1, c, st);
+          s5.setText(r, 2, note, 0);
+        });
+        s5.setText(15, 0, "متن آماده درج در گزارش فنی:", 1);
+        s5.setText(15, 1, "", 1);
+        s5.setText(15, 2, "", 1);
+        s5.setText(16, 0, buildReportText(), 8);
+
+        const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet5.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`;
+
+        const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+        const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Data_QC" sheetId="1" r:id="rId1"/>
+    <sheet name="Stats_Tests" sheetId="2" r:id="rId2"/>
+    <sheet name="Frequency" sheetId="3" r:id="rId3"/>
+    <sheet name="IDF_FDC" sheetId="4" r:id="rId4"/>
+    <sheet name="Report_Summary" sheetId="5" r:id="rId5"/>
+  </sheets>
+  <calcPr fullCalcOnLoad="1"/>
+</workbook>`;
+
+        const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet5.xml"/>
+  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+        return createZipStore([
+          { name: "[Content_Types].xml", data: contentTypesXml },
+          { name: "_rels/.rels", data: rootRelsXml },
+          { name: "xl/workbook.xml", data: workbookXml },
+          { name: "xl/_rels/workbook.xml.rels", data: wbRelsXml },
+          { name: "xl/styles.xml", data: buildXlsxStylesXml() },
+          { name: "xl/worksheets/sheet1.xml", data: s1.toXml() },
+          { name: "xl/worksheets/sheet2.xml", data: s2.toXml() },
+          { name: "xl/worksheets/sheet3.xml", data: s3.toXml() },
+          { name: "xl/worksheets/sheet4.xml", data: s4.toXml() },
+          { name: "xl/worksheets/sheet5.xml", data: s5.toXml() }
+        ]);
+      }
+
+      // ============================================================
+      // 8. Export Helpers (AndroidBridge + Browser Fallback)
+      // ============================================================
+      function uint8ToBase64(bytes) {
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function downloadBinary(bytes, filename, mime) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === "function") {
+          try {
+            window.AndroidBridge.saveBase64File(filename, uint8ToBase64(bytes), mime);
+            showToast(`در حال ذخیره ${filename} ...`, "success");
+            return;
+          } catch (_) {}
+        }
+        const blob = new Blob([bytes], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`فایل ${filename} دانلود شد.`, "success");
+      }
+
       function downloadBlob(content, filename, mime) {
         if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === "function") {
           try {
@@ -2510,7 +3416,7 @@
       }
 
       // ============================================================
-      // 8. Import Parser (CSV / Excel Paste)
+      // 9. Import Parser (XLSX / CSV / Excel Paste)
       // ============================================================
       function parseDelimitedData(text) {
         const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
@@ -2551,8 +3457,10 @@
       }
 
       // ============================================================
-      // 9. Event Listeners
+      // 10. Event Listeners
       // ============================================================
+      let loadedXlsxSheets = [];
+
       document.getElementById("modeRainBtn").addEventListener("click", () => {
         if (state.mode !== "rain") { state.mode = "rain"; renderAll(); }
       });
@@ -2613,6 +3521,19 @@
           state.activeTab = btn.getAttribute("data-tab");
           updateTabsUI();
         });
+      });
+
+      document.getElementById("exportXlsxBtn").addEventListener("click", () => {
+        try {
+          const bytes = buildLiveFormulaXlsx();
+          downloadBinary(
+            bytes,
+            `hydrology-live-${state.mode}.xlsx`,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          );
+        } catch (err) {
+          showToast("خطا در تولید فایل اکسل: " + (err && err.message ? err.message : err), "error");
+        }
       });
 
       document.getElementById("exportQcCsvBtn").addEventListener("click", () => {
@@ -2699,17 +3620,50 @@
       document.getElementById("cancelImportBtn").addEventListener("click", closeModal);
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 
+      document.getElementById("xlsxSheetSelect").addEventListener("change", e => {
+        const idx = Number(e.target.value);
+        if (loadedXlsxSheets[idx]) {
+          document.getElementById("pasteTextarea").value = rowsToTsv(loadedXlsxSheets[idx].rows);
+        }
+      });
+
       document.getElementById("csvFileInput").addEventListener("change", e => {
         const file = e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          document.getElementById("pasteTextarea").value = String(ev.target.result || "");
-          if (!document.getElementById("customNameInput").value.trim()) {
-            document.getElementById("customNameInput").value = file.name.replace(/\.[^.]+$/, "");
-          }
-        };
-        reader.readAsText(file, "UTF-8");
+        const errEl = document.getElementById("importError");
+        const sheetWrap = document.getElementById("xlsxSheetWrap");
+        const sheetSel = document.getElementById("xlsxSheetSelect");
+        errEl.classList.add("hidden");
+        loadedXlsxSheets = [];
+        sheetWrap.classList.add("hidden");
+
+        if (!document.getElementById("customNameInput").value.trim()) {
+          document.getElementById("customNameInput").value = file.name.replace(/\.[^.]+$/, "");
+        }
+
+        if (/\.xlsx$/i.test(file.name)) {
+          const reader = new FileReader();
+          reader.onload = async ev => {
+            try {
+              const sheets = await parseXlsxBuffer(ev.target.result);
+              loadedXlsxSheets = sheets;
+              sheetSel.innerHTML = sheets.map((s, i) => `<option value="${i}">${escapeHtml(s.name)}</option>`).join("");
+              if (sheets.length > 1) sheetWrap.classList.remove("hidden");
+              document.getElementById("pasteTextarea").value = rowsToTsv(sheets[0].rows);
+              showToast(`فایل اکسل خوانده شد (${sheets.length} شیت).`, "success");
+            } catch (err) {
+              errEl.textContent = "خطا در خواندن فایل اکسل (.xlsx): " + (err && err.message ? err.message : err);
+              errEl.classList.remove("hidden");
+            }
+          };
+          reader.readAsArrayBuffer(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            document.getElementById("pasteTextarea").value = String(ev.target.result || "");
+          };
+          reader.readAsText(file, "UTF-8");
+        }
       });
 
       document.getElementById("fillSamplePasteBtn").addEventListener("click", () => {
