@@ -659,7 +659,7 @@
             <span id="stationBadge" class="badge">تحلیل بارش (mm)</span>
           </div>
           <p class="text-xs muted leading-relaxed">
-            تحلیل خودکار سری‌های زمانی بارش و دبی: کنترل کیفیت (QC)، آزمون‌های من-کندال و ران‌تست، تحلیل فراوانی چهار توزیع استاندارد، منحنی‌های IDF و FDC و خروجی آماده گزارش. کاملاً آفلاین و بدون نیاز به فیلترشکن.
+            پشتیبانی از اکسل خام وزارت نیرو و هواشناسی (ماتریس سال آبی)، دریافت آنلاین از ERA5 / NASA POWER / GloFAS، آزمون‌های من-کندال و ران‌تست، تحلیل فراوانی، IDF/FDC و خروجی اکسل فرمول زنده (.xlsx).
           </p>
         </div>
 
@@ -669,7 +669,16 @@
             <button id="modeFlowBtn" type="button" class="mode-btn">دبی (m³/s)</button>
           </div>
           <button id="themeToggleBtn" type="button" class="btn-icon" title="تغییر پوسته روشن/تاریک" aria-label="تغییر پوسته روشن/تاریک"></button>
-          <a id="apkDownloadBtn" href="./hydrology-analyzer-v1.1.apk" download="hydrology-analyzer-v1.1.apk" class="btn">
+          <a id="pdfGuideBtn" href="./hydrology-analyzer-guide-fa.pdf" target="_blank" rel="noopener" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            راهنمای PDF
+          </a>
+          <a id="apkDownloadBtn" href="./hydrology-analyzer-v1.2.apk" download="hydrology-analyzer-v1.2.apk" class="btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -683,7 +692,7 @@
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
-            ورود داده / CSV
+            ورود داده / آنلاین
           </button>
         </div>
       </div>
@@ -1038,49 +1047,141 @@
     </footer>
   </div>
 
-  <!-- Import Modal -->
+  <!-- Import Modal (v1.2.0: 2 Tabs — Raw Excel/Matrix & Online Reference APIs) -->
   <div id="importModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3>ورود داده سفارشی (آپلود Excel خام .xlsx، CSV یا Paste مستقیم)</h3>
-          <p class="text-xs muted" style="margin-top:2px;">دو ستون شامل «برچسب/سال آبی» و «مقدار عددی» — خواندن فایل Excel به‌صورت کاملاً آفلاین داخل دستگاه انجام می‌شود.</p>
+          <h3>ورود داده (فایل خام وزارت نیرو/هواشناسی یا دریافت آنلاین)</h3>
+          <p class="text-xs muted" style="margin-top:2px;">انتخاب فایل اکسل خام (ماتریس سال آبی یا جدول دو‌ستونه) یا دریافت خودکار از منابع جهانی با مختصات.</p>
         </div>
         <button id="closeImportBtn" type="button" class="btn-icon" aria-label="بستن">×</button>
       </div>
 
       <div class="modal-body">
-        <div class="grid-2-sm">
-          <label class="stack-sm text-xs">
-            <span class="muted font-medium">نام ایستگاه / مجموعه داده</span>
-            <input id="customNameInput" type="text" placeholder="مثال: ایستگاه باران‌سنجی شیراز" />
-          </label>
-          <label class="stack-sm text-xs">
-            <span class="muted font-medium">نوع داده</span>
-            <select id="customModeInput">
-              <option value="rain">بارش (mm)</option>
-              <option value="flow">دبی (m³/s)</option>
-            </select>
-          </label>
+        <!-- Modal Tabs -->
+        <div class="tabs" style="padding-bottom:4px; border-bottom:1px solid var(--card-border);">
+          <button id="modalTabFileBtn" type="button" class="tab-btn active">فایل Excel خام / CSV / Paste</button>
+          <button id="modalTabOnlineBtn" type="button" class="tab-btn">دریافت آنلاین (ERA5 / NASA / GloFAS)</button>
         </div>
 
-        <div class="stack-sm">
-          <label for="csvFileInput" class="text-xs muted font-medium">انتخاب فایل Excel خام (.xlsx)، CSV یا TXT:</label>
-          <input id="csvFileInput" type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" />
-        </div>
-
-        <div id="xlsxSheetWrap" class="hidden stack-sm">
-          <label for="xlsxSheetSelect" class="text-xs muted font-medium">انتخاب شیت فایل اکسل:</label>
-          <select id="xlsxSheetSelect"></select>
-        </div>
-
-        <div class="stack-sm">
-          <div class="between">
-            <label for="pasteTextarea" class="text-xs muted font-medium">یا داده‌ها را مستقیم از Excel اینجا Paste کنید:</label>
-            <button id="fillSamplePasteBtn" type="button" class="text-xs text-link font-medium">درج نمونه</button>
+        <!-- TAB A: File / Matrix / Paste -->
+        <div id="modalPaneFile" class="stack-md">
+          <div class="grid-2-sm">
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">نام ایستگاه / مجموعه داده</span>
+              <input id="customNameInput" type="text" placeholder="مثال: ایستگاه باران‌سنجی شیراز" />
+            </label>
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">نوع داده</span>
+              <select id="customModeInput">
+                <option value="rain">بارش (mm)</option>
+                <option value="flow">دبی (m³/s)</option>
+              </select>
+            </label>
           </div>
-          <textarea id="pasteTextarea" dir="ltr" rows="7" class="font-mono" placeholder="Year,Value&#10;1395,42.5&#10;1396,38.0&#10;1397,&#10;1398,61.2&#10;1399,-999&#10;1400,49.8"></textarea>
-          <p class="text-xs muted">مقادیر خالی، <span class="font-mono">-999</span>، <span class="font-mono">NA</span>، <span class="font-mono">null</span> و <span class="font-mono">-</span> به‌عنوان داده مفقود شناسایی می‌شوند. سطر عنوان غیرعددی به‌صورت خودکار نادیده گرفته می‌شود.</p>
+
+          <div class="stack-sm">
+            <label for="csvFileInput" class="text-xs muted font-medium">انتخاب فایل Excel خام (.xlsx)، CSV یا TXT:</label>
+            <input id="csvFileInput" type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" />
+          </div>
+
+          <div id="xlsxSheetWrap" class="hidden stack-sm">
+            <label for="xlsxSheetSelect" class="text-xs muted font-medium">انتخاب شیت فایل اکسل:</label>
+            <select id="xlsxSheetSelect"></select>
+          </div>
+
+          <!-- Detected Iranian Matrix / Dated Table Banner -->
+          <div id="matrixDetectBanner" class="hidden alert-box" style="border-color:var(--success); color:var(--success); justify-content:space-between;">
+            <span id="matrixDetectText" class="font-medium"></span>
+            <label class="row text-xs" style="color:var(--foreground);">
+              <span class="muted shrink-0">استخراج:</span>
+              <select id="matrixAggSelect">
+                <option value="max">حداکثر سال آبی (سیلاب / ۲۴ ساعته)</option>
+                <option value="sum">مجموع سال آبی (بارش سالانه)</option>
+                <option value="mean">میانگین سال آبی (دبی متوسط)</option>
+                <option value="monthly">سری پیوسته ماهانه (FDC)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="stack-sm">
+            <div class="between" style="flex-wrap:wrap; gap:6px;">
+              <label for="pasteTextarea" class="text-xs muted font-medium">یا داده‌ها را مستقیم از Excel اینجا Paste کنید:</label>
+              <div class="row-wrap" style="gap:10px;">
+                <button id="fillMatrixSampleBtn" type="button" class="text-xs text-link font-medium">درج نمونه ماتریس وزارت نیرو</button>
+                <button id="fillSamplePasteBtn" type="button" class="text-xs text-link font-medium">درج نمونه دو‌ستونه</button>
+              </div>
+            </div>
+            <textarea id="pasteTextarea" dir="ltr" rows="6" class="font-mono" placeholder="Year,Value&#10;1395,42.5&#10;1396,38.0&#10;1397,&#10;1398,61.2&#10;1399,-999&#10;1400,49.8"></textarea>
+            <p class="text-xs muted">ارقام فارسی/عربی، جداکننده تب/ویرگول، جدول‌های ۱۲ ماهه (مهر تا شهریور)، سطرهای توضیحی اضافی، و مقادیر مفقود (<span class="font-mono">-999</span>، <span class="font-mono">NA</span>، <span class="font-mono">null</span>، <span class="font-mono">-</span>) به‌صورت خودکار شناسایی می‌شوند.</p>
+          </div>
+        </div>
+
+        <!-- TAB B: Online Global Reference Data -->
+        <div id="modalPaneOnline" class="hidden stack-md">
+          <div class="grid-2-sm">
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">انتخاب سریع شهر / منطقه</span>
+              <select id="onlineCitySelect">
+                <option value="">انتخاب کنید یا مختصات دلخواه بزنید...</option>
+                <option value="35.6892,51.3890,تهران">تهران (35.69°N, 51.39°E)</option>
+                <option value="36.2605,59.6168,مشهد">مشهد (36.26°N, 59.62°E)</option>
+                <option value="32.6546,51.6680,اصفهان">اصفهان (32.65°N, 51.67°E)</option>
+                <option value="29.5918,52.5837,شیراز">شیراز (29.59°N, 52.58°E)</option>
+                <option value="38.0962,46.2738,تبریز">تبریز (38.10°N, 46.27°E)</option>
+                <option value="31.3183,48.6706,اهواز">اهواز (31.32°N, 48.67°E)</option>
+                <option value="37.2808,49.5832,رشت">رشت (37.28°N, 49.58°E)</option>
+                <option value="30.2839,57.0834,کرمان">کرمان (30.28°N, 57.08°E)</option>
+                <option value="31.8974,54.3569,یزد">یزد (31.90°N, 54.36°E)</option>
+                <option value="27.1832,56.2666,بندرعباس">بندرعباس (27.18°N, 56.27°E)</option>
+                <option value="36.5633,53.0601,ساری">ساری (36.56°N, 53.06°E)</option>
+                <option value="37.5527,45.0761,ارومیه">ارومیه (37.55°N, 45.08°E)</option>
+                <option value="34.3142,47.0650,کرمانشاه">کرمانشاه (34.31°N, 47.07°E)</option>
+                <option value="35.3149,46.9988,سنندج">سنندج (35.31°N, 47.00°E)</option>
+                <option value="29.4963,60.8629,زاهدان">زاهدان (29.50°N, 60.86°E)</option>
+              </select>
+            </label>
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">منبع مرجع و پارامتر</span>
+              <select id="onlineSourceSelect">
+                <option value="era5_max24">Open-Meteo ERA5 — بارش حداکثر ۲۴ ساعته سال آبی (mm)</option>
+                <option value="era5_sum">Open-Meteo ERA5 — مجموع بارش سال آبی (mm)</option>
+                <option value="era5_et0">Open-Meteo ERA5 — تبخیر-تعرق مرجع سال آبی ET₀ (mm)</option>
+                <option value="nasa_max24">NASA POWER — بارش حداکثر ۲۴ ساعته سال آبی (mm)</option>
+                <option value="glofas_peak">Open-Meteo GloFAS — دبی حداکثر سالانه رودخانه (m³/s)</option>
+                <option value="glofas_monthly">Open-Meteo GloFAS — سری دبی ماهانه رودخانه (FDC)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2-sm">
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">عرض جغرافیایی (Latitude)</span>
+              <input id="onlineLatInput" type="number" step="0.0001" min="-90" max="90" value="35.6892" dir="ltr" class="tabular-nums font-mono" />
+            </label>
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">طول جغرافیایی (Longitude)</span>
+              <input id="onlineLonInput" type="number" step="0.0001" min="-180" max="180" value="51.3890" dir="ltr" class="tabular-nums font-mono" />
+            </label>
+          </div>
+
+          <div class="grid-2-sm">
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">سال شروع میلادی (آغاز سال آبی از ۱ اکتبر)</span>
+              <input id="onlineStartYear" type="number" min="1950" max="2025" value="1995" dir="ltr" class="tabular-nums font-mono" />
+            </label>
+            <label class="stack-sm text-xs">
+              <span class="muted font-medium">سال پایان میلادی (پایان سال آبی ۳۰ سپتامبر)</span>
+              <input id="onlineEndYear" type="number" min="1951" max="2025" value="2025" dir="ltr" class="tabular-nums font-mono" />
+            </label>
+          </div>
+
+          <div id="onlineStatusBox" class="hidden info-box"></div>
+
+          <div class="info-box muted">
+            <strong>یادداشت مهندسی:</strong> داده‌های جهانی (ERA5 / NASA POWER / GloFAS) برای <em>پیشنهاد فنی، مطالعات توجیهی اولیه، حوضه‌های فاقد آمار و بازسازی داده‌های مفقود</em> بسیار ارزشمندند. برای گزارش نهایی مرحله ۱ و ۲ تحویلی به کارفرمایان دولتی، از داده‌های رسمی وزارت نیرو یا هواشناسی استفاده کنید. (نیازمند اتصال اینترنت)
+          </div>
         </div>
 
         <div id="importError" class="hidden alert-box alert-error"></div>
@@ -1088,6 +1189,7 @@
 
       <div class="modal-footer">
         <button id="cancelImportBtn" type="button" class="btn">انصراف</button>
+        <button id="fetchOnlineBtn" type="button" class="btn btn-primary hidden">دریافت و تحلیل خودکار</button>
         <button id="applyImportBtn" type="button" class="btn btn-primary">بارگذاری و تحلیل</button>
       </div>
     </div>
@@ -3416,13 +3518,192 @@
       }
 
       // ============================================================
-      // 9. Import Parser (XLSX / CSV / Excel Paste)
+      // 9. Smart Iranian Matrix Parser & Online Global API Fetcher
       // ============================================================
-      function parseDelimitedData(text) {
-        const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
-        if (!lines.length) return { error: "هیچ سطری وارد نشده است." };
+      const PERSIAN_MONTHS = [
+        "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
+        "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور"
+      ];
+      const MONTH_ALIASES = [
+        ["مهر"], ["آبان", "ابان"], ["آذر", "اذر"], ["دی"], ["بهمن"], ["اسفند"],
+        ["فروردین"], ["اردیبهشت"], ["خرداد"], ["تیر"], ["مرداد"], ["شهریور"]
+      ];
 
-        const sample = lines.slice(0, Math.min(5, lines.length)).join("\n");
+      function normalizeFaText(str) {
+        return String(str ?? "")
+          .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06f0))
+          .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+          .replace(/ي/g, "ی")
+          .replace(/ك/g, "ک")
+          .replace(/آ/g, "آ")
+          .replace(/\u200c/g, " ")
+          .replace(/٫/g, ".")
+          .replace(/،/g, ".")
+          .trim();
+      }
+
+      function isMissingToken(s) {
+        const t = normalizeFaText(s).toLowerCase();
+        return t === "" || t === "na" || t === "n/a" || t === "null" || t === "nan" ||
+               t === "-" || t === "—" || t === "--" || t === "-999" || t === "-999.0" ||
+               t === "-9999" || t === "-9999.0" || t === "ندارد" || t === "فاقد";
+      }
+
+      function parseFaNumber(s) {
+        if (isMissingToken(s)) return null;
+        const norm = normalizeFaText(s).replace(/,/g, "").replace(/\s+/g, "");
+        const n = Number(norm);
+        if (!Number.isFinite(n) || n <= -990) return null;
+        return n;
+      }
+
+      function matchPersianMonth(cellStr) {
+        const t = normalizeFaText(cellStr).replace(/\s+/g, "");
+        if (!t || t.length > 14) return -1;
+        for (let m = 0; m < MONTH_ALIASES.length; m++) {
+          for (const alias of MONTH_ALIASES[m]) {
+            if (t === alias || t === `ماه${alias}`) return m;
+          }
+        }
+        return -1;
+      }
+
+      function detectMatrixInRows(rows) {
+        const maxScan = Math.min(25, rows.length);
+        for (let r = 0; r < maxScan; r++) {
+          const row = rows[r] || [];
+          const monthCols = [];
+          for (let c = 0; c < row.length; c++) {
+            const mIdx = matchPersianMonth(row[c]);
+            if (mIdx !== -1 && !monthCols.some(mc => mc.mIdx === mIdx)) {
+              monthCols.push({ c, mIdx, name: PERSIAN_MONTHS[mIdx] });
+            }
+          }
+          if (monthCols.length >= 4) {
+            monthCols.sort((a, b) => a.mIdx - b.mIdx);
+            // Find label/year column (first column not in monthCols, usually before them)
+            const mSet = new Set(monthCols.map(x => x.c));
+            let labelCol = 0;
+            for (let c = 0; c < row.length; c++) {
+              const h = normalizeFaText(row[c]);
+              if (!mSet.has(c) && (h.includes("سال") || h.includes("year") || h.includes("تاریخ"))) {
+                labelCol = c;
+                break;
+              }
+            }
+            if (mSet.has(labelCol)) labelCol = Math.max(0, monthCols[0].c - 1);
+            return { type: "matrix", headerRow: r, labelCol, monthCols };
+          }
+        }
+        return null;
+      }
+
+      function extractFromMatrix(rows, info, aggMode) {
+        const out = [];
+        for (let r = info.headerRow + 1; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const lblRaw = normalizeFaText(row[info.labelCol] ?? "");
+          if (!lblRaw) continue;
+          // Skip summary rows
+          if (/^(میانگین|مجموع|جمع|حداکثر|حداقل|avg|mean|sum|max|min|total)/i.test(lblRaw)) continue;
+
+          const monthVals = info.monthCols.map(mc => ({
+            mName: mc.name,
+            val: parseFaNumber(row[mc.c])
+          }));
+          const validVals = monthVals.filter(x => x.val !== null).map(x => x.val);
+          if (!validVals.length) continue;
+
+          if (aggMode === "monthly") {
+            monthVals.forEach(mv => {
+              out.push({ label: `${lblRaw}-${mv.mName}`, value: mv.val });
+            });
+          } else if (aggMode === "sum") {
+            out.push({ label: lblRaw, value: validVals.reduce((a, b) => a + b, 0) });
+          } else if (aggMode === "mean") {
+            out.push({ label: lblRaw, value: validVals.reduce((a, b) => a + b, 0) / validVals.length });
+          } else {
+            // max (default)
+            out.push({ label: lblRaw, value: Math.max(...validVals) });
+          }
+        }
+        return out;
+      }
+
+      function detectDatedTableInRows(rows) {
+        const dateRe = /^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/;
+        const ymRe = /^(\d{4})[\/\-\.](\d{1,2})$/;
+        let dateCol = -1, valCol = -1, startRow = -1, dateCount = 0;
+        const limit = Math.min(rows.length, 40);
+        for (let r = 0; r < limit; r++) {
+          const row = rows[r] || [];
+          let foundDate = -1, foundNum = -1;
+          for (let c = 0; c < row.length; c++) {
+            const cell = normalizeFaText(row[c]);
+            if (foundDate === -1 && (dateRe.test(cell) || ymRe.test(cell))) foundDate = c;
+            else if (foundDate !== -1 && foundNum === -1 && parseFaNumber(cell) !== null) foundNum = c;
+          }
+          if (foundDate !== -1 && foundNum !== -1) {
+            if (startRow === -1) { startRow = r; dateCol = foundDate; valCol = foundNum; }
+            dateCount++;
+          }
+        }
+        if (dateCount >= 6) return { type: "dated", startRow, dateCol, valCol };
+        return null;
+      }
+
+      function extractFromDatedTable(rows, info, aggMode) {
+        const dateRe = /^(\d{4})[\/\-\.](\d{1,2})(?:[\/\-\.](\d{1,2}))?$/;
+        const byWY = new Map();
+        const rawSeries = [];
+        for (let r = info.startRow; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const dStr = normalizeFaText(row[info.dateCol] ?? "");
+          const m = dStr.match(dateRe);
+          if (!m) continue;
+          const y = parseInt(m[1], 10);
+          const mo = parseInt(m[2], 10);
+          const val = parseFaNumber(row[info.valCol]);
+          if (val === null) continue;
+          rawSeries.push({ label: dStr, value: val });
+
+          let wyLabel;
+          if (y >= 1900) {
+            const wyStart = mo >= 10 ? y : y - 1;
+            const j1 = wyStart - 621;
+            const j2 = String((j1 + 1) % 100).padStart(2, "0");
+            wyLabel = `${j1}-${j2}`;
+          } else {
+            // Jalali year (13xx / 14xx): month >= 7 (Mehr) starts new water year
+            const wyStart = mo >= 7 ? y : y - 1;
+            const j2 = String((wyStart + 1) % 100).padStart(2, "0");
+            wyLabel = `${wyStart}-${j2}`;
+          }
+          if (!byWY.has(wyLabel)) byWY.set(wyLabel, []);
+          byWY.get(wyLabel).push(val);
+        }
+        if (aggMode === "monthly") return rawSeries;
+        const out = [];
+        for (const [lbl, arr] of byWY.entries()) {
+          if (aggMode === "sum") out.push({ label: lbl, value: arr.reduce((a, b) => a + b, 0) });
+          else if (aggMode === "mean") out.push({ label: lbl, value: arr.reduce((a, b) => a + b, 0) / arr.length });
+          else out.push({ label: lbl, value: Math.max(...arr) });
+        }
+        return out;
+      }
+
+      function detectIranianMatrixOrTable(rows) {
+        const mInfo = detectMatrixInRows(rows);
+        if (mInfo) return mInfo;
+        const dInfo = detectDatedTableInRows(rows);
+        if (dInfo) return dInfo;
+        return { type: "simple" };
+      }
+
+      function splitTextToGrid(text) {
+        const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return [];
+        const sample = lines.slice(0, Math.min(8, lines.length)).join("\n");
         const counts = {
           "\t": (sample.match(/\t/g) || []).length,
           ";": (sample.match(/;/g) || []).length,
@@ -3431,29 +3712,149 @@
         let delim = ",";
         if (counts["\t"] >= counts[";"] && counts["\t"] >= counts[","] && counts["\t"] > 0) delim = "\t";
         else if (counts[";"] >= counts[","] && counts[";"] > 0) delim = ";";
+        return lines.map(line => line.split(delim).map(p => p.trim().replace(/^"|"$/g, "")));
+      }
 
-        const isMissingToken = s => {
-          const t = String(s ?? "").trim().toLowerCase();
-          return t === "" || t === "na" || t === "n/a" || t === "null" || t === "nan" || t === "-" || t === "-999" || t === "-999.0" || t === "-9999";
-        };
+      function parseDelimitedData(text, aggMode = "max") {
+        const grid = splitTextToGrid(text);
+        if (!grid.length) return { error: "هیچ سطری وارد نشده است." };
 
+        const det = detectIranianMatrixOrTable(grid);
+        if (det.type === "matrix") {
+          const rows = extractFromMatrix(grid, det, aggMode);
+          const validCount = rows.filter(p => p.value !== null).length;
+          if (validCount >= 3) return { rows, detected: det };
+        }
+        if (det.type === "dated") {
+          const rows = extractFromDatedTable(grid, det, aggMode);
+          const validCount = rows.filter(p => p.value !== null).length;
+          if (validCount >= 3) return { rows, detected: det };
+        }
+
+        // Fallback: simple 2-column table (skips leading metadata/header rows)
         const parsed = [];
-        lines.forEach((line, idx) => {
-          const parts = line.split(delim).map(p => p.trim().replace(/^"|"$/g, ""));
-          const label = parts.length >= 2 ? (parts[0] || String(idx + 1)) : String(idx + 1);
+        let startedData = false;
+        grid.forEach((parts, idx) => {
+          const label = parts.length >= 2 ? (normalizeFaText(parts[0]) || String(idx + 1)) : String(idx + 1);
           const rawStr = parts.length >= 2 ? parts[1] : parts[0];
-          const normStr = rawStr.replace(/،/g, ".").replace(/,/g, "");
-          const num = Number(normStr);
-          if (idx === 0 && !Number.isFinite(num) && !isMissingToken(rawStr)) return;
-          if (isMissingToken(rawStr)) parsed.push({ label, value: null });
-          else if (Number.isFinite(num)) parsed.push({ label, value: num });
+          const num = parseFaNumber(rawStr);
+          if (num !== null) {
+            startedData = true;
+            parsed.push({ label, value: num });
+          } else if (startedData && isMissingToken(rawStr)) {
+            parsed.push({ label, value: null });
+          }
         });
 
         const validCount = parsed.filter(p => p.value !== null).length;
         if (validCount < 3) {
           return { error: "حداقل ۳ رکورد عددی معتبر برای تحلیل نیاز است. لطفاً فرمت داده‌ها را بررسی کنید." };
         }
-        return { rows: parsed };
+        return { rows: parsed, detected: { type: "simple" } };
+      }
+
+      // Water-Year Jalali Aggregation for Global APIs (Oct 1 Y -> Sep 30 Y+1)
+      function aggregateDailyByWaterYear(dates, values, aggMode) {
+        const wyMap = new Map();
+        const moMap = new Map();
+        for (let i = 0; i < dates.length; i++) {
+          const dStr = String(dates[i] || "");
+          const rawVal = values[i];
+          if (rawVal === null || rawVal === undefined || !Number.isFinite(Number(rawVal)) || Number(rawVal) <= -900) continue;
+          const v = Number(rawVal);
+          let y, mo;
+          if (dStr.includes("-")) {
+            const p = dStr.split("-");
+            y = parseInt(p[0], 10); mo = parseInt(p[1], 10);
+          } else if (dStr.length === 8) {
+            y = parseInt(dStr.slice(0, 4), 10); mo = parseInt(dStr.slice(4, 6), 10);
+          } else continue;
+          if (!Number.isFinite(y) || !Number.isFinite(mo)) continue;
+
+          if (aggMode === "monthly") {
+            const mk = `${y}-${String(mo).padStart(2, "0")}`;
+            if (!moMap.has(mk)) moMap.set(mk, []);
+            moMap.get(mk).push(v);
+          } else {
+            const wyStart = mo >= 10 ? y : y - 1;
+            const j1 = wyStart - 621;
+            const j2 = String((j1 + 1) % 100).padStart(2, "0");
+            const wyLbl = `${j1}-${j2}`;
+            if (!wyMap.has(wyLbl)) wyMap.set(wyLbl, []);
+            wyMap.get(wyLbl).push(v);
+          }
+        }
+        const rows = [];
+        if (aggMode === "monthly") {
+          const keys = [...moMap.keys()].sort();
+          for (const k of keys) {
+            const arr = moMap.get(k);
+            rows.push({ label: k, value: Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) });
+          }
+        } else {
+          for (const [lbl, arr] of wyMap.entries()) {
+            // Require at least 200 valid days in a water year to avoid incomplete tail years
+            if (arr.length < 200) continue;
+            let val;
+            if (aggMode === "sum") val = arr.reduce((a, b) => a + b, 0);
+            else if (aggMode === "mean") val = arr.reduce((a, b) => a + b, 0) / arr.length;
+            else val = Math.max(...arr);
+            rows.push({ label: lbl, value: Number(val.toFixed(2)) });
+          }
+        }
+        return rows;
+      }
+
+      const ONLINE_SOURCES = {
+        era5_max24:     { mode: "rain", minYear: 1950, label: "Open-Meteo ERA5 (بارش حداکثر ۲۴ ساعته سال آبی)", agg: "max",     api: "era5",   param: "precipitation_sum" },
+        era5_sum:       { mode: "rain", minYear: 1950, label: "Open-Meteo ERA5 (مجموع بارش سال آبی)",           agg: "sum",     api: "era5",   param: "precipitation_sum" },
+        era5_et0:       { mode: "rain", minYear: 1950, label: "Open-Meteo ERA5 (تبخیر-تعرق مرجع سال آبی ET₀)", agg: "sum",     api: "era5",   param: "et0_fao_evapotranspiration" },
+        nasa_max24:     { mode: "rain", minYear: 1981, label: "NASA POWER (بارش حداکثر ۲۴ ساعته سال آبی)",      agg: "max",     api: "nasa",   param: "PRECTOTCORR" },
+        glofas_peak:    { mode: "flow", minYear: 1984, label: "Open-Meteo GloFAS (دبی حداکثر سالانه رودخانه)",  agg: "max",     api: "glofas", param: "river_discharge" },
+        glofas_monthly: { mode: "flow", minYear: 1984, label: "Open-Meteo GloFAS (دبی ماهانه رودخانه — FDC)",  agg: "monthly", api: "glofas", param: "river_discharge" }
+      };
+
+      async function fetchGlobalReferenceData(sourceKey, lat, lon, startYear, endYear) {
+        const cfg = ONLINE_SOURCES[sourceKey];
+        if (!cfg) throw new Error("منبع داده انتخاب‌شده نامعتبر است.");
+        const y1 = Math.max(cfg.minYear, Math.min(2024, Math.floor(startYear)));
+        const y2 = Math.max(y1 + 1, Math.min(2025, Math.floor(endYear)));
+
+        let dates = [], values = [];
+        if (cfg.api === "era5") {
+          const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&start_date=${y1}-10-01&end_date=${y2}-09-30&daily=${cfg.param}&timezone=Asia%2FTehran`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`خطای سرور Open-Meteo ERA5 (HTTP ${res.status})`);
+          const json = await res.json();
+          if (!json.daily || !json.daily.time) throw new Error("پاسخ ERA5 فاقد سری زمانی روزانه است.");
+          dates = json.daily.time;
+          values = json.daily[cfg.param] || [];
+        } else if (cfg.api === "nasa") {
+          const url = `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=PRECTOTCORR&community=RE&longitude=${encodeURIComponent(lon)}&latitude=${encodeURIComponent(lat)}&start=${y1}1001&end=${y2}0930&format=JSON`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`خطای سرور NASA POWER (HTTP ${res.status})`);
+          const json = await res.json();
+          const series = json && json.properties && json.properties.parameter && json.properties.parameter.PRECTOTCORR;
+          if (!series) throw new Error("پاسخ NASA POWER فاقد داده بارش است.");
+          dates = Object.keys(series).sort();
+          values = dates.map(k => series[k]);
+        } else if (cfg.api === "glofas") {
+          const url = `https://flood-api.open-meteo.com/v1/flood?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&daily=river_discharge&start_date=${y1}-10-01&end_date=${y2}-09-30`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`خطای سرور Open-Meteo GloFAS (HTTP ${res.status})`);
+          const json = await res.json();
+          if (!json.daily || !json.daily.time) throw new Error("برای این مختصات، سلول شبکه رودخانه در GloFAS یافت نشد.");
+          dates = json.daily.time;
+          values = json.daily.river_discharge || [];
+        }
+
+        const rows = aggregateDailyByWaterYear(dates, values, cfg.agg);
+        if (rows.length < 3) {
+          throw new Error(cfg.api === "glofas"
+            ? "داده دبی معتبر در این نقطه یافت نشد. لطفاً مختصات را دقیقاً روی بستر رودخانه اصلی انتخاب کنید."
+            : "تعداد سال آبی معتبر دریافت‌شده کمتر از ۳ سال است.");
+        }
+        return { rows, mode: cfg.mode, label: cfg.label, y1, y2 };
       }
 
       // ============================================================
@@ -3607,9 +4008,39 @@
       });
 
       const modal = document.getElementById("importModal");
+      const modalTabFileBtn = document.getElementById("modalTabFileBtn");
+      const modalTabOnlineBtn = document.getElementById("modalTabOnlineBtn");
+      const modalPaneFile = document.getElementById("modalPaneFile");
+      const modalPaneOnline = document.getElementById("modalPaneOnline");
+      const applyImportBtn = document.getElementById("applyImportBtn");
+      const fetchOnlineBtn = document.getElementById("fetchOnlineBtn");
+      const matrixBanner = document.getElementById("matrixDetectBanner");
+      const matrixText = document.getElementById("matrixDetectText");
+      const matrixAggSelect = document.getElementById("matrixAggSelect");
+      const onlineStatusBox = document.getElementById("onlineStatusBox");
+
+      let activeMatrixGrid = null;
+      let activeMatrixInfo = null;
+
+      function switchModalTab(tab) {
+        const isFile = tab === "file";
+        modalTabFileBtn.classList.toggle("active", isFile);
+        modalTabOnlineBtn.classList.toggle("active", !isFile);
+        modalPaneFile.classList.toggle("hidden", !isFile);
+        modalPaneOnline.classList.toggle("hidden", isFile);
+        applyImportBtn.classList.toggle("hidden", !isFile);
+        fetchOnlineBtn.classList.toggle("hidden", isFile);
+        document.getElementById("importError").classList.add("hidden");
+        onlineStatusBox.classList.add("hidden");
+      }
+
+      modalTabFileBtn.addEventListener("click", () => switchModalTab("file"));
+      modalTabOnlineBtn.addEventListener("click", () => switchModalTab("online"));
+
       function openModal() {
         document.getElementById("customModeInput").value = state.mode;
         document.getElementById("importError").classList.add("hidden");
+        onlineStatusBox.classList.add("hidden");
         modal.classList.remove("hidden");
       }
       function closeModal() {
@@ -3620,11 +4051,43 @@
       document.getElementById("cancelImportBtn").addEventListener("click", closeModal);
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 
+      function refreshMatrixDetectionFromGrid(grid) {
+        const det = detectIranianMatrixOrTable(grid);
+        if (det.type === "matrix") {
+          activeMatrixGrid = grid;
+          activeMatrixInfo = det;
+          matrixText.textContent = `فرمت ماتریسی سال آبی وزارت نیرو / هواشناسی شناسایی شد (${det.monthCols.length} ماه)`;
+          matrixBanner.classList.remove("hidden");
+        } else if (det.type === "dated") {
+          activeMatrixGrid = grid;
+          activeMatrixInfo = det;
+          matrixText.textContent = "فرمت جدول تاریخ‌دار روزانه/ماهانه شناسایی شد — تجمیع خودکار بر اساس سال آبی";
+          matrixBanner.classList.remove("hidden");
+        } else {
+          activeMatrixGrid = null;
+          activeMatrixInfo = null;
+          matrixBanner.classList.add("hidden");
+        }
+      }
+
+      function gridToTsv(rows) {
+        return rows.map(r => (r || []).map(c => String(c ?? "").replace(/[\t\r\n]+/g, " ").trim()).join("\t"))
+          .filter(line => line.trim() !== "")
+          .join("\n");
+      }
+
       document.getElementById("xlsxSheetSelect").addEventListener("change", e => {
         const idx = Number(e.target.value);
         if (loadedXlsxSheets[idx]) {
-          document.getElementById("pasteTextarea").value = rowsToTsv(loadedXlsxSheets[idx].rows);
+          const rows = loadedXlsxSheets[idx].rows;
+          refreshMatrixDetectionFromGrid(rows);
+          document.getElementById("pasteTextarea").value = gridToTsv(rows);
         }
+      });
+
+      document.getElementById("pasteTextarea").addEventListener("input", e => {
+        const grid = splitTextToGrid(e.target.value || "");
+        refreshMatrixDetectionFromGrid(grid);
       });
 
       document.getElementById("csvFileInput").addEventListener("change", e => {
@@ -3636,6 +4099,7 @@
         errEl.classList.add("hidden");
         loadedXlsxSheets = [];
         sheetWrap.classList.add("hidden");
+        matrixBanner.classList.add("hidden");
 
         if (!document.getElementById("customNameInput").value.trim()) {
           document.getElementById("customNameInput").value = file.name.replace(/\.[^.]+$/, "");
@@ -3649,7 +4113,8 @@
               loadedXlsxSheets = sheets;
               sheetSel.innerHTML = sheets.map((s, i) => `<option value="${i}">${escapeHtml(s.name)}</option>`).join("");
               if (sheets.length > 1) sheetWrap.classList.remove("hidden");
-              document.getElementById("pasteTextarea").value = rowsToTsv(sheets[0].rows);
+              refreshMatrixDetectionFromGrid(sheets[0].rows);
+              document.getElementById("pasteTextarea").value = gridToTsv(sheets[0].rows);
               showToast(`فایل اکسل خوانده شد (${sheets.length} شیت).`, "success");
             } catch (err) {
               errEl.textContent = "خطا در خواندن فایل اکسل (.xlsx): " + (err && err.message ? err.message : err);
@@ -3660,25 +4125,57 @@
         } else {
           const reader = new FileReader();
           reader.onload = ev => {
-            document.getElementById("pasteTextarea").value = String(ev.target.result || "");
+            const txt = String(ev.target.result || "");
+            document.getElementById("pasteTextarea").value = txt;
+            refreshMatrixDetectionFromGrid(splitTextToGrid(txt));
           };
           reader.readAsText(file, "UTF-8");
         }
       });
 
+      document.getElementById("fillMatrixSampleBtn").addEventListener("click", () => {
+        const sample = [
+          "ایستگاه هیدرومتری نمونه — کد: 21-045",
+          "واحد: مترمکعب بر ثانیه (m3/s)",
+          ["سال آبی", ...PERSIAN_MONTHS].join("\t"),
+          "1396-97\t4.1\t6.3\t9.8\t12.5\t17.2\t26.4\t39.8\t31.2\t18.4\t9.6\t4.9\t3.6",
+          "1397-98\t5.4\t8.2\t14.6\t22.1\t34.8\t58.5\t84.3\t62.7\t35.9\t16.4\t8.7\t5.8",
+          "1398-99\t4.8\t6.9\t11.4\t15.8\t23.6\t34.2\t46.5\t36.8\t21.2\t11.3\t5.5\t4.1",
+          "1399-00\t3.2\t4.5\t7.1\t9.4\t13.2\t18.9\t27.4\t19.6\t10.8\t5.1\t2.8\t2.1",
+          "1400-01\t3.6\t5.2\t8.3\t11.1\t15.4\t22.7\t31.5\t24.1\t13.6\t6.8\t3.9\t2.9",
+          "1401-02\t4.9\t7.4\t12.2\t16.9\t24.8\t37.1\t52.6\t41.3\t23.5\t12.1\t6.2\t4.4",
+          "1402-03\t4.5\t6.6\t10.5\t14.2\t20.1\t30.4\t43.8\t34.5\t19.7\t10.2\t5.3\t3.8"
+        ].join("\n");
+        document.getElementById("pasteTextarea").value = sample;
+        document.getElementById("customModeInput").value = "flow";
+        document.getElementById("customNameInput").value = "ماتریس نمونه وزارت نیرو (21-045)";
+        refreshMatrixDetectionFromGrid(splitTextToGrid(sample));
+      });
+
       document.getElementById("fillSamplePasteBtn").addEventListener("click", () => {
-        document.getElementById("pasteTextarea").value = [
+        const txt = [
           "Year,Rainfall_mm",
           "1390,38.4", "1391,44.2", "1392,", "1393,51.0", "1394,29.5",
           "1395,63.8", "1396,42.1", "1397,-999", "1398,74.6", "1399,48.3",
           "1400,35.7", "1401,56.9", "1402,46.0", "1403,52.4"
         ].join("\n");
+        document.getElementById("pasteTextarea").value = txt;
+        refreshMatrixDetectionFromGrid(splitTextToGrid(txt));
       });
 
-      document.getElementById("applyImportBtn").addEventListener("click", () => {
-        const text = document.getElementById("pasteTextarea").value;
-        const res = parseDelimitedData(text);
+      applyImportBtn.addEventListener("click", () => {
         const errEl = document.getElementById("importError");
+        errEl.classList.add("hidden");
+        const aggMode = matrixAggSelect.value;
+        let res;
+        if (activeMatrixGrid && activeMatrixInfo && activeMatrixInfo.type === "matrix") {
+          const rows = extractFromMatrix(activeMatrixGrid, activeMatrixInfo, aggMode);
+          res = rows.filter(r => r.value !== null).length >= 3
+            ? { rows, detected: activeMatrixInfo }
+            : { error: "تعداد داده‌های معتبر در جدول ماتریسی کمتر از ۳ مورد است." };
+        } else {
+          res = parseDelimitedData(document.getElementById("pasteTextarea").value, aggMode);
+        }
         if (res.error) {
           errEl.textContent = res.error;
           errEl.classList.remove("hidden");
@@ -3691,6 +4188,64 @@
         closeModal();
         renderAll();
         showToast(`${res.rows.length} رکورد از داده سفارشی با موفقیت بارگذاری شد.`, "success");
+      });
+
+      // Online city quick-select & source clamping
+      document.getElementById("onlineCitySelect").addEventListener("change", e => {
+        if (!e.target.value) return;
+        const [lat, lon] = e.target.value.split(",");
+        document.getElementById("onlineLatInput").value = lat;
+        document.getElementById("onlineLonInput").value = lon;
+      });
+
+      document.getElementById("onlineSourceSelect").addEventListener("change", e => {
+        const cfg = ONLINE_SOURCES[e.target.value];
+        if (!cfg) return;
+        const sInput = document.getElementById("onlineStartYear");
+        sInput.min = cfg.minYear;
+        if (Number(sInput.value) < cfg.minYear) sInput.value = cfg.minYear;
+      });
+
+      fetchOnlineBtn.addEventListener("click", async () => {
+        const errEl = document.getElementById("importError");
+        errEl.classList.add("hidden");
+        const srcKey = document.getElementById("onlineSourceSelect").value;
+        const lat = Number(document.getElementById("onlineLatInput").value);
+        const lon = Number(document.getElementById("onlineLonInput").value);
+        const y1 = Number(document.getElementById("onlineStartYear").value);
+        const y2 = Number(document.getElementById("onlineEndYear").value);
+
+        if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+          errEl.textContent = "مختصات جغرافیایی واردشده معتبر نیست.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const citySel = document.getElementById("onlineCitySelect");
+        const cityName = citySel.value ? citySel.value.split(",")[2] : `${lat.toFixed(2)}N, ${lon.toFixed(2)}E`;
+
+        fetchOnlineBtn.disabled = true;
+        fetchOnlineBtn.textContent = "در حال دریافت از سرور مرجع...";
+        onlineStatusBox.classList.remove("hidden");
+        onlineStatusBox.textContent = "در حال ارسال درخواست و تجمیع روزانه بر اساس سال آبی ایران (مهر تا شهریور)...";
+
+        try {
+          const result = await fetchGlobalReferenceData(srcKey, lat, lon, y1, y2);
+          state.datasetId = "custom";
+          state.datasetName = `${result.label} — ${cityName} (${result.y1}-${result.y2})`;
+          state.mode = result.mode;
+          state.rawRows = result.rows;
+          closeModal();
+          renderAll();
+          showToast(`${result.rows.length} رکورد از ${cityName} دریافت و تحلیل شد.`, "success");
+        } catch (err) {
+          onlineStatusBox.classList.add("hidden");
+          errEl.textContent = "خطا در دریافت آنلاین: " + (err && err.message ? err.message : "اتصال اینترنت یا دسترسی به API برقرار نشد.");
+          errEl.classList.remove("hidden");
+        } finally {
+          fetchOnlineBtn.disabled = false;
+          fetchOnlineBtn.textContent = "دریافت و تحلیل خودکار";
+        }
       });
 
       // Boot
